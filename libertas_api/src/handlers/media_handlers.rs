@@ -38,11 +38,13 @@ impl From<Media> for MediaResponse {
 }
 
 pub fn media_routes() -> Router<AppState> {
+    let max_size_mb = 100; // todo: get from config
+
     Router::new()
         .route("/", post(upload_media))
         .route("/{id}", get(get_media_details).delete(delete_media))
         .route("/{id}/file", get(get_media_file))
-        .layer(DefaultBodyLimit::max(250 * 1024 * 1024))
+        .layer(DefaultBodyLimit::max(max_size_mb * 1024 * 1024))
 }
 
 async fn upload_media(
