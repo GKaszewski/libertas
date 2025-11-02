@@ -10,4 +10,5 @@ pub struct AppState {
     pub media_service: Arc<dyn MediaService>,
     pub album_service: Arc<dyn AlbumService>,
     pub token_generator: Arc<dyn TokenGenerator>,
+    pub nats_client: async_nats::Client,
 }

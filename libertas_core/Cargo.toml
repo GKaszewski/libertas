@@ -11,3 +11,11 @@ chrono = "0.4.42"
 futures = "0.3.31"
 thiserror = "2.0.17"
 uuid = "1.18.1"
+sqlx = { version = "0.8.6", features = [
+    "runtime-tokio",
+    "postgres",
+    "uuid",
+    "chrono",
+    "sqlite",
+] }
+serde = { version = "1.0.228", features = ["derive"] }

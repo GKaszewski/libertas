@@ -1,3 +1,3 @@
 [workspace]
 resolver = "3"
-members = ["libertas_api", "libertas_core"]
+members = ["libertas_api", "libertas_core", "libertas_infra", "libertas_worker"]

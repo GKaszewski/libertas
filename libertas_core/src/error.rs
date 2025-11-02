@@ -23,8 +23,8 @@ pub enum CoreError {
     #[error("Authentication failed: {0}")]
     Auth(String),
 
-    #[error("An unknown error occurred")]
-    Unknown,
+    #[error("An unknown error occurred: {0}")]
+    Unknown(String),
 }
 
 pub type CoreResult<T> = Result<T, CoreError>;
