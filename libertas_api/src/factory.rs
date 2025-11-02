@@ -32,9 +32,14 @@ pub async fn build_app_state(config: Config) -> CoreResult<AppState> {
     let hasher = Arc::new(Argon2Hasher::default());
     let tokenizer = Arc::new(JwtGenerator::new(config.jwt_secret.clone()));
 
-    let user_service = Arc::new(UserServiceImpl::new(user_repo, hasher, tokenizer.clone()));
+    let user_service = Arc::new(UserServiceImpl::new(
+        user_repo.clone(),
+        hasher,
+        tokenizer.clone(),
+    ));
     let media_service = Arc::new(MediaServiceImpl::new(
         media_repo.clone(),
+        user_repo.clone(),
         config.clone(),
         nats_client.clone(),
     ));
