@@ -40,7 +40,8 @@ impl From<Media> for MediaResponse {
 pub fn media_routes() -> Router<AppState> {
     Router::new()
         .route("/", post(upload_media))
-        .route("/{media_id}/file", get(get_media_file))
+        .route("/{id}", get(get_media_details).delete(delete_media))
+        .route("/{id}/file", get(get_media_file))
         .layer(DefaultBodyLimit::max(250 * 1024 * 1024))
 }
 
@@ -103,4 +104,22 @@ async fn get_media_file(
                 format!("File not found: {}", e),
             )))
         })
+}
+
+async fn get_media_details(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+    Path(id): Path<Uuid>,
+) -> Result<Json<MediaResponse>, ApiError> {
+    let media = state.media_service.get_media_details(id, user_id).await?;
+    Ok(Json(media.into()))
+}
+
+async fn delete_media(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    state.media_service.delete_media(id, user_id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

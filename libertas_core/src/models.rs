@@ -44,6 +44,7 @@ pub struct User {
     pub storage_used: i64,  // in bytes
 }
 
+#[derive(Clone, sqlx::FromRow)]
 pub struct Album {
     pub id: uuid::Uuid,
     pub owner_id: uuid::Uuid,

@@ -1,22 +1,14 @@
 use axum::{Json, extract::State, http::StatusCode};
-use libertas_core::schema::{CreateUserData, LoginUserData};
+use libertas_core::schema::{CreateUserData, LoginUserData, UserResponse};
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
-use crate::{error::ApiError, middleware::auth::UserId, state::AppState};
+use crate::{error::ApiError, state::AppState};
 
 #[derive(Deserialize)]
 pub struct RegisterRequest {
     pub username: String,
     pub email: String,
     pub password: String,
-}
-
-#[derive(Serialize)]
-pub struct UserResponse {
-    id: Uuid,
-    username: String,
-    email: String,
 }
 
 pub async fn register(
@@ -64,16 +56,8 @@ pub async fn login(
     Ok(Json(LoginResponse { token }))
 }
 
-pub async fn get_me(
-    State(state): State<AppState>,
-    UserId(user_id): UserId,
-) -> Result<Json<UserResponse>, ApiError> {
-    let user = state.user_service.get_user_details(user_id).await?;
-
-    let response = UserResponse {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-    };
-    Ok(Json(response))
+pub fn auth_routes() -> axum::Router<AppState> {
+    axum::Router::new()
+        .route("/register", axum::routing::post(register))
+        .route("/login", axum::routing::post(login))
 }

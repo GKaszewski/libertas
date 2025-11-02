@@ -1,3 +1,6 @@
+use serde::Serialize;
+use uuid::Uuid;
+
 use crate::models::AlbumPermission;
 
 pub struct UploadMediaData<'a> {
@@ -26,6 +29,12 @@ pub struct CreateAlbumData<'a> {
     pub is_public: bool,
 }
 
+pub struct UpdateAlbumData<'a> {
+    pub name: Option<&'a str>,
+    pub description: Option<Option<&'a str>>,
+    pub is_public: Option<bool>,
+}
+
 pub struct AddMediaToAlbumData {
     pub album_id: uuid::Uuid,
     pub media_ids: Vec<uuid::Uuid>,
@@ -35,4 +44,11 @@ pub struct ShareAlbumData {
     pub album_id: uuid::Uuid,
     pub target_user_id: uuid::Uuid,
     pub permission: AlbumPermission,
+}
+
+#[derive(Serialize)]
+pub struct UserResponse {
+    pub id: Uuid,
+    pub username: String,
+    pub email: String,
 }

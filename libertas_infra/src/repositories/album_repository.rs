@@ -88,4 +88,38 @@ impl AlbumRepository for PostgresAlbumRepository {
 
         Ok(())
     }
+
+    async fn update(&self, album: Album) -> CoreResult<()> {
+        sqlx::query!(
+            r#"
+            UPDATE albums
+            SET name = $1, description = $2, is_public = $3, updated_at = NOW()
+            WHERE id = $4
+            "#,
+            album.name,
+            album.description,
+            album.is_public,
+            album.id
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(|e| CoreError::Database(e.to_string()))?;
+
+        Ok(())
+    }
+
+    async fn delete(&self, id: Uuid) -> CoreResult<()> {
+        sqlx::query!(
+            r#"
+            DELETE FROM albums
+            WHERE id = $1
+            "#,
+            id
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(|e| CoreError::Database(e.to_string()))?;
+
+        Ok(())
+    }
 }

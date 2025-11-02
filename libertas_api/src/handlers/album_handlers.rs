@@ -2,12 +2,13 @@ use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
+    routing::{get, post},
 };
 use libertas_core::{
-    models::AlbumPermission,
-    schema::{AddMediaToAlbumData, CreateAlbumData, ShareAlbumData},
+    models::{Album, AlbumPermission},
+    schema::{AddMediaToAlbumData, CreateAlbumData, ShareAlbumData, UpdateAlbumData},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{error::ApiError, middleware::auth::UserId, state::AppState};
@@ -68,7 +69,7 @@ pub struct ShareAlbumRequest {
 
 async fn share_album(
     State(state): State<AppState>,
-    UserId(owner_id): UserId, // The person sharing must be authenticated
+    UserId(owner_id): UserId,
     Path(album_id): Path<Uuid>,
     Json(payload): Json<ShareAlbumRequest>,
 ) -> Result<StatusCode, ApiError> {
@@ -83,9 +84,95 @@ async fn share_album(
     Ok(StatusCode::OK)
 }
 
+#[derive(Serialize)]
+pub struct AlbumResponse {
+    id: Uuid,
+    owner_id: Uuid,
+    name: String,
+    description: Option<String>,
+    is_public: bool,
+    created_at: chrono::DateTime<chrono::Utc>,
+    updated_at: chrono::DateTime<chrono::Utc>,
+}
+
+impl From<Album> for AlbumResponse {
+    fn from(album: Album) -> Self {
+        Self {
+            id: album.id,
+            owner_id: album.owner_id,
+            name: album.name,
+            description: album.description,
+            is_public: album.is_public,
+            created_at: album.created_at,
+            updated_at: album.updated_at,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+pub struct UpdateAlbumRequest {
+    name: Option<String>,
+    description: Option<Option<String>>,
+    is_public: Option<bool>,
+}
+
+async fn list_user_albums(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+) -> Result<Json<Vec<AlbumResponse>>, ApiError> {
+    let albums = state.album_service.list_user_albums(user_id).await?;
+    let response = albums.into_iter().map(AlbumResponse::from).collect();
+    Ok(Json(response))
+}
+
+async fn get_album_details(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+    Path(album_id): Path<Uuid>,
+) -> Result<Json<AlbumResponse>, ApiError> {
+    let album = state
+        .album_service
+        .get_album_details(album_id, user_id)
+        .await?;
+    Ok(Json(album.into()))
+}
+
+async fn update_album(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+    Path(album_id): Path<Uuid>,
+    Json(payload): Json<UpdateAlbumRequest>,
+) -> Result<Json<AlbumResponse>, ApiError> {
+    let data = UpdateAlbumData {
+        name: payload.name.as_deref(),
+        description: payload.description.as_ref().map(|opt_s| opt_s.as_deref()),
+        is_public: payload.is_public,
+    };
+    let album = state
+        .album_service
+        .update_album(album_id, user_id, data)
+        .await?;
+    Ok(Json(album.into()))
+}
+
+async fn delete_album(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+    Path(album_id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    state.album_service.delete_album(album_id, user_id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 pub fn album_routes() -> Router<AppState> {
     Router::new()
-        .route("/", axum::routing::post(create_album))
-        .route("/{album_id}/media", axum::routing::post(add_media_to_album))
-        .route("/{album_id}/share", axum::routing::post(share_album))
+        .route("/", post(create_album).get(list_user_albums))
+        .route(
+            "/{id}",
+            get(get_album_details)
+                .put(update_album)
+                .delete(delete_album),
+        )
+        .route("/{id}/media", post(add_media_to_album))
+        .route("/{id}/share", post(share_album))
 }
