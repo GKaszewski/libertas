@@ -5,7 +5,6 @@ pub mod error;
 pub mod factory;
 pub mod handlers;
 pub mod middleware;
-pub mod repositories;
 pub mod routes;
 pub mod security;
 pub mod services;

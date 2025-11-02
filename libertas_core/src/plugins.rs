@@ -16,6 +16,7 @@ pub struct PluginContext {
     pub media_repo: Arc<dyn MediaRepository>,
     pub album_repo: Arc<dyn AlbumRepository>,
     pub user_repo: Arc<dyn UserRepository>,
+    pub media_library_path: String,
 }
 
 #[async_trait]
