@@ -1,5 +1,7 @@
 use std::net::SocketAddr;
 
+use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+
 pub mod config;
 pub mod error;
 pub mod factory;
@@ -13,6 +15,16 @@ pub mod state;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let config = config::load_config()?;
+
+    tracing_subscriber::registry()
+        .with(
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
+                format!("{}=debug,tower_http=debug", env!("CARGO_CRATE_NAME")).into()
+            }),
+        )
+        .with(tracing_subscriber::fmt::layer())
+        .init();
+
     let addr: SocketAddr = config.server_address.parse()?;
 
     let app_state = factory::build_app_state(config).await?;

@@ -46,5 +46,6 @@ pub async fn build_app_state(config: Config) -> CoreResult<AppState> {
         album_service,
         token_generator: tokenizer,
         nats_client,
+        config,
     })
 }

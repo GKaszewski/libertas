@@ -15,6 +15,7 @@ pub trait MediaService: Send + Sync {
     async fn upload_media(&self, data: UploadMediaData<'_>) -> CoreResult<Media>;
     async fn get_media_details(&self, id: Uuid, user_id: Uuid) -> CoreResult<Media>;
     async fn list_user_media(&self, user_id: Uuid) -> CoreResult<Vec<Media>>;
+    async fn get_media_filepath(&self, id: Uuid, user_id: Uuid) -> CoreResult<String>;
 }
 
 #[async_trait]
