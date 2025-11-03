@@ -38,6 +38,7 @@ pub async fn build_app_state(config: Config) -> CoreResult<AppState> {
         user_repo.clone(),
         hasher,
         tokenizer.clone(),
+        Arc::new(config.clone()),
     ));
     let media_service = Arc::new(MediaServiceImpl::new(
         media_repo.clone(),

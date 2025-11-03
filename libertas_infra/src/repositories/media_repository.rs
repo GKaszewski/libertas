@@ -7,6 +7,8 @@ use libertas_core::{
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::db_models::PostgresMedia;
+
 #[derive(Clone)]
 pub struct PostgresMediaRepository {
     pool: PgPool,
@@ -44,8 +46,8 @@ impl MediaRepository for PostgresMediaRepository {
     }
 
     async fn find_by_hash(&self, hash: &str) -> CoreResult<Option<Media>> {
-        sqlx::query_as!(
-            Media,
+        let pg_media = sqlx::query_as!(
+            PostgresMedia,
             r#"
             SELECT id, owner_id, storage_path, original_filename, mime_type, hash, created_at, 
                    extracted_location, width, height
@@ -56,12 +58,14 @@ impl MediaRepository for PostgresMediaRepository {
         )
         .fetch_optional(&self.pool)
         .await
-        .map_err(|e| CoreError::Database(e.to_string()))
+        .map_err(|e| CoreError::Database(e.to_string()))?;
+
+        Ok(pg_media.map(|m| m.into()))
     }
 
     async fn find_by_id(&self, id: Uuid) -> CoreResult<Option<Media>> {
-        sqlx::query_as!(
-            Media,
+        let pg_media = sqlx::query_as!(
+            PostgresMedia,
             r#"
             SELECT id, owner_id, storage_path, original_filename, mime_type, hash, created_at, 
                    extracted_location, width, height
@@ -72,12 +76,14 @@ impl MediaRepository for PostgresMediaRepository {
         )
         .fetch_optional(&self.pool)
         .await
-        .map_err(|e| CoreError::Database(e.to_string()))
+        .map_err(|e| CoreError::Database(e.to_string()))?;
+
+        Ok(pg_media.map(|m| m.into()))
     }
 
     async fn list_by_user(&self, user_id: Uuid) -> CoreResult<Vec<Media>> {
-        sqlx::query_as!(
-            Media,
+        let pg_media = sqlx::query_as!(
+            PostgresMedia,
             r#"
             SELECT id, owner_id, storage_path, original_filename, mime_type, hash, created_at, 
                    extracted_location, width, height
@@ -88,7 +94,9 @@ impl MediaRepository for PostgresMediaRepository {
         )
         .fetch_all(&self.pool)
         .await
-        .map_err(|e| CoreError::Database(e.to_string()))
+        .map_err(|e| CoreError::Database(e.to_string()))?;
+
+        Ok(pg_media.into_iter().map(|m| m.into()).collect())
     }
 
     async fn update_metadata(

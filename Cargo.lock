@@ -1221,7 +1221,6 @@ dependencies = [
  "chrono",
  "futures",
  "serde",
- "sqlx",
  "thiserror 2.0.17",
  "uuid",
 ]
@@ -1231,7 +1230,9 @@ name = "libertas_infra"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "chrono",
  "libertas_core",
+ "serde",
  "sqlx",
  "uuid",
 ]
