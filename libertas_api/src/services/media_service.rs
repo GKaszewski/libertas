@@ -259,6 +259,7 @@ impl MediaServiceImpl {
             extracted_location: None,
             width: None,
             height: None,
+            date_taken: None,
         };
 
         self.repo.create(&media_model).await?;

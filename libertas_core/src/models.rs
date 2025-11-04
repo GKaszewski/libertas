@@ -36,6 +36,7 @@ pub struct Media {
     pub extracted_location: Option<String>,
     pub width: Option<i32>,
     pub height: Option<i32>,
+    pub date_taken: Option<chrono::DateTime<chrono::Utc>>,
 }
 
 #[derive(Clone)]

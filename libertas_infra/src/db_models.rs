@@ -47,6 +47,7 @@ pub struct PostgresMedia {
     pub extracted_location: Option<String>,
     pub width: Option<i32>,
     pub height: Option<i32>,
+    pub date_taken: Option<chrono::DateTime<chrono::Utc>>,
 }
 
 #[derive(Debug, Clone, Copy, sqlx::Type, PartialEq, Eq, Deserialize)]

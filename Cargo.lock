@@ -1245,6 +1245,7 @@ dependencies = [
  "async-nats",
  "async-trait",
  "bytes",
+ "chrono",
  "futures-util",
  "libertas_core",
  "libertas_infra",
