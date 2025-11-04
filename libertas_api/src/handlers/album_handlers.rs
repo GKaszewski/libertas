@@ -4,21 +4,10 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use libertas_core::{
-    models::{Album, AlbumPermission},
-    schema::{AddMediaToAlbumData, CreateAlbumData, ShareAlbumData, UpdateAlbumData},
-};
-use serde::{Deserialize, Serialize};
+use libertas_core::schema::{AddMediaToAlbumData, CreateAlbumData, ShareAlbumData, UpdateAlbumData};
 use uuid::Uuid;
 
-use crate::{error::ApiError, middleware::auth::UserId, state::AppState};
-
-#[derive(Deserialize)]
-pub struct CreateAlbumRequest {
-    name: String,
-    description: Option<String>,
-    is_public: Option<bool>,
-}
+use crate::{error::ApiError, middleware::auth::UserId, schema::{AddMediaToAlbumRequest, AlbumResponse, CreateAlbumRequest, ShareAlbumRequest, UpdateAlbumRequest}, state::AppState};
 
 async fn create_album(
     State(state): State<AppState>,
@@ -35,11 +24,6 @@ async fn create_album(
     state.album_service.create_album(album_data).await?;
 
     Ok(StatusCode::CREATED)
-}
-
-#[derive(Deserialize)]
-pub struct AddMediaToAlbumRequest {
-    media_ids: Vec<Uuid>,
 }
 
 async fn add_media_to_album(
@@ -61,12 +45,6 @@ async fn add_media_to_album(
     Ok(StatusCode::OK)
 }
 
-#[derive(Deserialize)]
-pub struct ShareAlbumRequest {
-    target_user_id: Uuid,
-    permission: AlbumPermission,
-}
-
 async fn share_album(
     State(state): State<AppState>,
     UserId(owner_id): UserId,
@@ -82,38 +60,6 @@ async fn share_album(
     state.album_service.share_album(data, owner_id).await?;
 
     Ok(StatusCode::OK)
-}
-
-#[derive(Serialize)]
-pub struct AlbumResponse {
-    id: Uuid,
-    owner_id: Uuid,
-    name: String,
-    description: Option<String>,
-    is_public: bool,
-    created_at: chrono::DateTime<chrono::Utc>,
-    updated_at: chrono::DateTime<chrono::Utc>,
-}
-
-impl From<Album> for AlbumResponse {
-    fn from(album: Album) -> Self {
-        Self {
-            id: album.id,
-            owner_id: album.owner_id,
-            name: album.name,
-            description: album.description,
-            is_public: album.is_public,
-            created_at: album.created_at,
-            updated_at: album.updated_at,
-        }
-    }
-}
-
-#[derive(Deserialize)]
-pub struct UpdateAlbumRequest {
-    name: Option<String>,
-    description: Option<Option<String>>,
-    is_public: Option<bool>,
 }
 
 async fn list_user_albums(

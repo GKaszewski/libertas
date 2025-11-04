@@ -1,7 +1,6 @@
 use axum::{Json, Router, extract::State};
-use libertas_core::schema::UserResponse;
 
-use crate::{error::ApiError, middleware::auth::UserId, state::AppState};
+use crate::{error::ApiError, middleware::auth::UserId, schema::UserResponse, state::AppState};
 
 pub async fn get_me(
     State(state): State<AppState>,

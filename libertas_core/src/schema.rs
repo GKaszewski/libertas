@@ -1,6 +1,3 @@
-use serde::Serialize;
-use uuid::Uuid;
-
 use crate::models::AlbumPermission;
 
 pub struct UploadMediaData<'a> {
@@ -44,13 +41,6 @@ pub struct ShareAlbumData {
     pub album_id: uuid::Uuid,
     pub target_user_id: uuid::Uuid,
     pub permission: AlbumPermission,
-}
-
-#[derive(Serialize)]
-pub struct UserResponse {
-    pub id: Uuid,
-    pub username: String,
-    pub email: String,
 }
 
 #[derive(Debug, Clone)]

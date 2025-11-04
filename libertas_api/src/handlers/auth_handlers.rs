@@ -1,15 +1,8 @@
 use axum::{Json, extract::State, http::StatusCode};
-use libertas_core::schema::{CreateUserData, LoginUserData, UserResponse};
-use serde::{Deserialize, Serialize};
+use libertas_core::schema::{CreateUserData, LoginUserData};
 
-use crate::{error::ApiError, state::AppState};
+use crate::{error::ApiError, schema::{LoginRequest, LoginResponse, RegisterRequest, UserResponse}, state::AppState};
 
-#[derive(Deserialize)]
-pub struct RegisterRequest {
-    pub username: String,
-    pub email: String,
-    pub password: String,
-}
 
 pub async fn register(
     State(state): State<AppState>,
@@ -30,17 +23,6 @@ pub async fn register(
     };
 
     Ok((StatusCode::CREATED, Json(response)))
-}
-
-#[derive(Deserialize)]
-pub struct LoginRequest {
-    pub username_or_email: String,
-    pub password: String,
-}
-
-#[derive(Serialize)]
-pub struct LoginResponse {
-    token: String,
 }
 
 pub async fn login(
