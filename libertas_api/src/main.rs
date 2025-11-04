@@ -11,6 +11,8 @@ pub mod routes;
 pub mod security;
 pub mod services;
 pub mod state;
+pub mod extractors;
+pub mod schema;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

@@ -34,7 +34,7 @@ async fn main() -> anyhow::Result<()> {
     let db_pool = build_database_pool(&config.database).await?;
     println!("Worker connected to database.");
 
-    let media_repo = build_media_repository(&config.database, db_pool.clone()).await?;
+    let media_repo = build_media_repository(&config, db_pool.clone()).await?;
     let album_repo = build_album_repository(&config.database, db_pool.clone()).await?;
     let user_repo = build_user_repository(&config.database, db_pool.clone()).await?;
 
