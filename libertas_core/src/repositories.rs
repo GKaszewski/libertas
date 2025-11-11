@@ -12,7 +12,7 @@ pub trait MediaRepository: Send + Sync {
     async fn create(&self, media: &Media) -> CoreResult<()>;
     async fn find_by_id(&self, id: Uuid) -> CoreResult<Option<Media>>;
     async fn list_by_user(&self, user_id: Uuid, options: &ListMediaOptions) -> CoreResult<Vec<Media>>;
-    async fn update_metadata(
+    async fn update_exif_data(
         &self,
         id: Uuid,
         width: Option<i32>,
@@ -20,6 +20,7 @@ pub trait MediaRepository: Send + Sync {
         location: Option<String>,
         date_taken: Option<chrono::DateTime<chrono::Utc>>,
     ) -> CoreResult<()>;
+    async fn update_thumbnail_path(&self, id: Uuid, thumbnail_path: String) -> CoreResult<()>;
     async fn delete(&self, id: Uuid) -> CoreResult<()>;
 }
 

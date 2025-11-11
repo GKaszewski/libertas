@@ -20,5 +20,6 @@ pub fn load_config() -> CoreResult<Config> {
             "created_at".to_string(),
             "original_filename".to_string(),
         ]),
+        thumbnail_config: None,
     })
 }

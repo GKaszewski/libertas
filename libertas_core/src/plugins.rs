@@ -3,9 +3,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 
 use crate::{
-    error::CoreResult,
-    models::Media,
-    repositories::{AlbumRepository, MediaRepository, UserRepository},
+    config::Config, error::CoreResult, models::Media, repositories::{AlbumRepository, MediaRepository, UserRepository}
 };
 
 pub struct PluginData {
@@ -17,6 +15,7 @@ pub struct PluginContext {
     pub album_repo: Arc<dyn AlbumRepository>,
     pub user_repo: Arc<dyn UserRepository>,
     pub media_library_path: String,
+    pub config: Arc<Config>,
 }
 
 #[async_trait]

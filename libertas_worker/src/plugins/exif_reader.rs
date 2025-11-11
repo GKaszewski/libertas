@@ -68,7 +68,7 @@ impl MediaProcessorPlugin for ExifReaderPlugin {
         if width.is_some() || height.is_some() || location.is_some() || date_taken.is_some() {
             context
                 .media_repo
-                .update_metadata(media.id, width, height, location.clone(), date_taken)
+                .update_exif_data(media.id, width, height, location.clone(), date_taken)
                 .await?;
 
             let message = format!(

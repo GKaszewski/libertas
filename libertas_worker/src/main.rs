@@ -43,6 +43,7 @@ async fn main() -> anyhow::Result<()> {
         album_repo,
         user_repo,
         media_library_path: config.media_library_path.clone(),
+        config: Arc::new(config.clone()),
     });
     println!("Plugin context created.");
 

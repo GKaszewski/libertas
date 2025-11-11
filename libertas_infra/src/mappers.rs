@@ -64,6 +64,7 @@ impl From<PostgresMedia> for Media {
             width: pg_media.width,
             height: pg_media.height,
             date_taken: pg_media.date_taken,
+            thumbnail_path: pg_media.thumbnail_path,
         }
     }
 }

@@ -260,6 +260,7 @@ impl MediaServiceImpl {
             width: None,
             height: None,
             date_taken: None,
+            thumbnail_path: None,
         };
 
         self.repo.create(&media_model).await?;
