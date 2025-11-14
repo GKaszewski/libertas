@@ -10,6 +10,14 @@ pub enum PostgresRole {
     Admin,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::Type)]
+#[sqlx(rename_all = "lowercase")]
+#[sqlx(type_name = "TEXT")]
+pub enum PostgresMediaMetadataSource {
+    Exif,
+    TrackInfo,
+}
+
 
 #[derive(sqlx::FromRow)]
 pub struct PostgresUser {
@@ -49,6 +57,15 @@ pub struct PostgresMedia {
     pub height: Option<i32>,
     pub date_taken: Option<chrono::DateTime<chrono::Utc>>,
     pub thumbnail_path: Option<String>,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PostgresMediaMetadata {
+    pub id: uuid::Uuid,
+    pub media_id: uuid::Uuid,
+    pub source: String,
+    pub tag_name: String,
+    pub tag_value: String,
 }
 
 #[derive(Debug, Clone, Copy, sqlx::Type, PartialEq, Eq, Deserialize)]

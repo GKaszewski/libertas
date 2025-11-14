@@ -1,8 +1,9 @@
 use async_trait::async_trait;
+use uuid::Uuid;
 use std::path::PathBuf;
 
 use libertas_core::{
-    error::CoreResult, media_utils::extract_exif_data, models::Media, plugins::{MediaProcessorPlugin, PluginContext, PluginData}
+    error::CoreResult, media_utils::extract_exif_data, models::{Media, MediaMetadata}, plugins::{MediaProcessorPlugin, PluginContext, PluginData}
 };
 
 pub struct ExifReaderPlugin;
@@ -16,8 +17,8 @@ impl MediaProcessorPlugin for ExifReaderPlugin {
     async fn process(&self, media: &Media, context: &PluginContext) -> CoreResult<PluginData> {
         let file_path = PathBuf::from(&context.media_library_path).join(&media.storage_path);
 
-        let (width, height, location, date_taken) = match extract_exif_data(&file_path).await {
-            Ok(data) => (data.width, data.height, data.location, data.date_taken),
+        let extracted_data = match extract_exif_data(&file_path).await {
+            Ok(data) => data,
             Err(e) => {
                 return Ok(PluginData {
                     message: format!("Could not parse EXIF: {}", e),
@@ -25,21 +26,28 @@ impl MediaProcessorPlugin for ExifReaderPlugin {
             }
         };
 
-        if width.is_some() || height.is_some() || location.is_some() || date_taken.is_some() {
-            context
-                .media_repo
-                .update_exif_data(media.id, width, height, location.clone(), date_taken)
-                .await?;
-
-            let message = format!(
-                "Extracted EXIF: width={:?}, height={:?}, location={:?}, date_taken={:?}",
-                width, height, location, date_taken
-            );
-            Ok(PluginData { message })
-        } else {
-            Ok(PluginData {
-                message: "No EXIF width/height or GPS location found.".to_string(),
-            })
+        let mut metadata_models = Vec::new();
+        for (source, tag_name, tag_value) in extracted_data.all_tags {
+            metadata_models.push(MediaMetadata {
+                id: Uuid::new_v4(),
+                media_id: media.id,
+                source,
+                tag_name,
+                tag_value,
+            });
         }
+
+        let message;
+        if !metadata_models.is_empty() {
+            context
+                .metadata_repo
+                .create_batch(&metadata_models)
+                .await?;
+            message = format!("Saved {} metadata tags.", metadata_models.len());
+        } else {
+            message = "No metadata tags found.".to_string();
+        }
+
+        Ok(PluginData { message })
     }
 }

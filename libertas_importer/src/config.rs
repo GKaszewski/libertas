@@ -7,7 +7,7 @@ pub fn load_config() -> CoreResult<Config> {
     Ok(Config {
         database: DatabaseConfig {
             db_type: DatabaseType::Postgres,
-            url: "postgres://libertas:libertas_password@localhost:5436/libertas_db".to_string(),
+            url: "postgres://postgres:postgres@localhost:5432/libertas_db".to_string(),
         },
         server_address: "127.0.0.1:8080".to_string(),
         jwt_secret: "super_secret_jwt_key".to_string(),
