@@ -1,3 +1,5 @@
 target/
 .sqlx/
 media_library/
+.ai/
+.env

@@ -145,3 +145,9 @@ pub struct AlbumShare {
     pub user_id: uuid::Uuid,
     pub permission: AlbumPermission,
 }
+
+
+pub struct MediaBundle {
+    pub media: Media,
+    pub metadata: Vec<MediaMetadata>,
+}
