@@ -6,3 +6,4 @@ pub mod plugins;
 pub mod repositories;
 pub mod schema;
 pub mod services;
+pub mod media_utils;
