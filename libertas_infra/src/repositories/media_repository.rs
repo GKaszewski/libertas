@@ -55,7 +55,7 @@ impl MediaRepository for PostgresMediaRepository {
             PostgresMedia,
             r#"
             SELECT id, owner_id, storage_path, original_filename, mime_type, hash, created_at, 
-                   extracted_location, width, height, date_taken, thumbnail_path
+                   thumbnail_path
             FROM media 
             WHERE hash = $1
             "#,
@@ -73,7 +73,7 @@ impl MediaRepository for PostgresMediaRepository {
             PostgresMedia,
             r#"
             SELECT id, owner_id, storage_path, original_filename, mime_type, hash, created_at, 
-                   extracted_location, width, height, date_taken, thumbnail_path
+                   thumbnail_path
             FROM media 
             WHERE id = $1
             "#,
@@ -90,7 +90,7 @@ impl MediaRepository for PostgresMediaRepository {
         let mut query = sqlx::QueryBuilder::new(
             r#"
             SELECT id, owner_id, storage_path, original_filename, mime_type, hash, created_at, 
-                   extracted_location, width, height, date_taken, thumbnail_path
+                   thumbnail_path
             FROM media 
             WHERE owner_id = 
             "#,

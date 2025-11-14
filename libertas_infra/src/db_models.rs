@@ -52,10 +52,6 @@ pub struct PostgresMedia {
     pub mime_type: String,
     pub hash: String,
     pub created_at: chrono::DateTime<chrono::Utc>,
-    pub extracted_location: Option<String>,
-    pub width: Option<i32>,
-    pub height: Option<i32>,
-    pub date_taken: Option<chrono::DateTime<chrono::Utc>>,
     pub thumbnail_path: Option<String>,
 }
 
