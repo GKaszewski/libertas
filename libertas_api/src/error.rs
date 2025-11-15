@@ -22,6 +22,11 @@ impl IntoResponse for ApiError {
             ),
             CoreError::Duplicate(e) => (StatusCode::CONFLICT, e),
             CoreError::Auth(e) => (StatusCode::UNAUTHORIZED, e),
+            CoreError::Forbidden(e) => (StatusCode::FORBIDDEN, e),
+            CoreError::Unknown(e) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("An unknown error occurred: {}", e),
+            ),
             _ => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "An unknown error occurred".to_string(),

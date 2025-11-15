@@ -23,6 +23,9 @@ pub enum CoreError {
     #[error("Authentication failed: {0}")]
     Auth(String),
 
+    #[error("Forbidden: {0}")]
+    Forbidden(String),
+
     #[error("An unknown error occurred: {0}")]
     Unknown(String),
 }
