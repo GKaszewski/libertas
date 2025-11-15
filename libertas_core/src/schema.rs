@@ -63,11 +63,17 @@ pub struct FilterParams {
     // pub date_range: Option<(chrono::DateTime<chrono::Utc>, chrono::DateTime<chrono::Utc>)>,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct PaginationParams {
+    pub page: u32,
+    pub limit: u32,
+}
+
 #[derive(Debug, Clone)]
 pub struct ListMediaOptions {
     pub sort: Option<SortParams>,
     pub filter: Option<FilterParams>,
-    // pub pagination: Option<PaginationParams>,
+    pub pagination: Option<PaginationParams>,
 }
 
 #[derive(Debug, Clone)]
