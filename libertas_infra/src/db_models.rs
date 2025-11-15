@@ -77,3 +77,43 @@ pub struct PostgresAlbumShare {
     pub user_id: uuid::Uuid,
     pub permission: PostgresAlbumPermission,
 }
+
+#[derive(sqlx::FromRow)]
+pub struct PostgresTag {
+    pub id: uuid::Uuid,
+    pub name: String,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PostgresPerson {
+    pub id: uuid::Uuid,
+    pub owner_id: uuid::Uuid,
+    pub name: String,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PostgresFaceRegion {
+    pub id: uuid::Uuid,
+    pub media_id: uuid::Uuid,
+    pub person_id: Option<uuid::Uuid>,
+    pub x_min: f32,
+    pub y_min: f32,
+    pub x_max: f32,
+    pub y_max: f32,
+}
+
+#[derive(Debug, Clone, Copy, sqlx::Type, PartialEq, Eq, Deserialize)]
+#[sqlx(rename_all = "lowercase")]
+#[sqlx(type_name = "person_permission")]
+pub enum PostgresPersonPermission {
+    View,
+    CanUse,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PostgresPersonShared {
+    pub id: Uuid,
+    pub owner_id: Uuid,
+    pub name: String,
+    pub permission: PostgresPersonPermission,
+}

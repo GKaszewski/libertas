@@ -3,3 +3,7 @@ pub mod album_share_repository;
 pub mod media_repository;
 pub mod user_repository;
 pub mod media_metadata_repository;
+pub mod tag_repository;
+pub mod person_repository;
+pub mod face_region_repository;
+pub mod person_share_repository;
