@@ -59,9 +59,9 @@ async fn main() -> anyhow::Result<()> {
     });
     println!("Plugin context created.");
 
-    let plugin_manager = Arc::new(PluginManager::new());
-
     let nats_client = async_nats::connect(&config.broker_url).await?;
+
+    let plugin_manager = Arc::new(PluginManager::new(nats_client.clone(), config.clone()));
 
     println!("Connected to NATS server at {}", config.broker_url);
 

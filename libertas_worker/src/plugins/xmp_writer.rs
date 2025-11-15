@@ -15,6 +15,8 @@ use xmp_toolkit::{
 
 pub struct XmpWriterPlugin;
 
+const MWG_RS: &str = "http://www.metadataworkinggroup.com/schemas/regions/";
+
 #[async_trait]
 impl MediaProcessorPlugin for XmpWriterPlugin {
     fn name(&self) -> &'static str {
@@ -57,17 +59,15 @@ impl MediaProcessorPlugin for XmpWriterPlugin {
         }
 
         if !tags.is_empty() {
-            xmp.set_property(DC, "subject", &XmpValue::from("[]"))
-                .map_err(|e| {
-                    CoreError::Unknown(format!("Failed to create subject array in XMP: {}", e))
-                })?;
-
             for tag in tags {
                 add_xmp_array_item(&mut xmp, DC, "subject", &tag.name)?;
             }
         }
 
-        write_face_regions(&mut xmp, &faces, context).await?;
+        if let Err(e) = write_face_regions(&mut xmp, &faces, context).await {
+            println!("Warning: Failed to write face regions to XMP: {}", e);
+            println!("Continuing without face region data.");
+        }
 
         let xmp_str = xmp.to_string();
 
@@ -86,7 +86,9 @@ fn set_xmp_prop(xmp: &mut XmpMeta, ns: &str, key: &str, value: &str) -> CoreResu
 }
 
 fn add_xmp_array_item(xmp: &mut XmpMeta, ns: &str, key: &str, value: &str) -> CoreResult<()> {
-    xmp.append_array_item(ns, &XmpValue::from(key), &XmpValue::from(value))
+    let array_name_val = XmpValue::from(key).set_is_array(true).set_is_ordered(true);
+
+    xmp.append_array_item(ns, &array_name_val, &XmpValue::from(value))
         .map_err(|e| {
             CoreError::Unknown(format!(
                 "Failed to append item to {}:{} array in XMP: {}",
@@ -105,11 +107,13 @@ async fn write_face_regions(
         return Ok(());
     }
 
-    XmpMeta::register_namespace("", "mwg-rs")
+    XmpMeta::register_namespace(MWG_RS, "mwg-rs")
         .map_err(|e| CoreError::Unknown(format!("Failed to register MWG namespace: {}", e)))?;
+    let regions_array_name = XmpValue::from("Regions")
+        .set_is_array(true)
+        .set_is_ordered(true);
 
-    xmp.set_property("", "mwg-rs:Regions", &XmpValue::from("[]"))
-        .map_err(|e| CoreError::Unknown(format!("Failed to create Regions array in XMP: {}", e)))?;
+    let item_struct = XmpValue::from("[]").set_is_struct(true);
 
     for face in faces {
         let mut person_name = "Unknown".to_string();
@@ -119,14 +123,18 @@ async fn write_face_regions(
             }
         }
 
-        let region_path = format!("Regions[last()]/mwg-rs:RegionInfo/{{ {} }}", face.id);
-        xmp.set_property("mwg-rs", &region_path, &XmpValue::from("[]"))
+        xmp.append_array_item(MWG_RS, &regions_array_name, &item_struct)
             .map_err(|e| {
-                CoreError::Unknown(format!("Failed to create RegionInfo in XMP: {}", e))
+                CoreError::Unknown(format!("Failed to append Regions array item in XMP: {}", e))
             })?;
 
-        let name_path = format!("{}/mwg-rs:Name", region_path);
-        set_xmp_prop(xmp, "mwg-rs", &name_path, &person_name)?;
+        let region_struct_path = "Regions[last()]";
+
+        let id_path = format!("{}/RegionId", region_struct_path);
+        set_xmp_prop(xmp, MWG_RS, &id_path, &face.id.to_string())?;
+
+        let name_path = format!("{}/Name", region_struct_path);
+        set_xmp_prop(xmp, MWG_RS, &name_path, &person_name)?;
 
         let area_str = format!(
             "{}, {}, {}, {}",
@@ -135,11 +143,11 @@ async fn write_face_regions(
             face.x_max - face.x_min, // Width
             face.y_max - face.y_min  // Height
         );
-        let area_path = format!("{}/mwg-rs:Area", region_path);
-        set_xmp_prop(xmp, "mwg-rs", &area_path, &area_str)?;
+        let area_path = format!("{}/Area", region_struct_path);
+        set_xmp_prop(xmp, MWG_RS, &area_path, &area_str)?;
 
-        let type_path = format!("{}/mwg-rs:Type", region_path);
-        set_xmp_prop(xmp, "mwg-rs", &type_path, "Face")?;
+        let type_path = format!("{}/Type", region_struct_path);
+        set_xmp_prop(xmp, MWG_RS, &type_path, "Face")?;
     }
 
     Ok(())

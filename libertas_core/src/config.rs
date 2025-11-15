@@ -32,6 +32,20 @@ pub struct ThumbnailConfig {
 }
 
 #[derive(Deserialize, Clone, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum FaceDetectorRuntime {
+    Tract,
+    Onnx,
+    RemoteNats { subject: String },
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct AiConfig {
+    pub face_detector_runtime: FaceDetectorRuntime,
+    pub face_detector_model_path: Option<String>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
 pub struct Config {
     pub database_url: String,
     pub database_db_type: DatabaseType,
@@ -50,6 +64,7 @@ pub struct Config {
     pub allowed_sort_columns: Vec<String>,
 
     pub thumbnail_config: Option<ThumbnailConfig>,
+    pub ai_config: Option<AiConfig>,
 }
 
 fn default_max_upload_size() -> u32 {
@@ -73,6 +88,7 @@ pub struct AppConfig {
     pub default_storage_quota_gb: Option<u64>,
     pub allowed_sort_columns: Option<Vec<String>>,
     pub thumbnail_config: Option<ThumbnailConfig>,
+    pub ai_config: Option<AiConfig>,
 }
 
 pub fn load_config() -> CoreResult<AppConfig> {
@@ -108,5 +124,6 @@ pub fn load_config() -> CoreResult<AppConfig> {
         default_storage_quota_gb: Some(config.default_storage_quota_gb),
         allowed_sort_columns: Some(config.allowed_sort_columns),
         thumbnail_config: config.thumbnail_config,
+        ai_config: config.ai_config,
     })
 }
