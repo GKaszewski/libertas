@@ -1,11 +1,16 @@
-use std::sync::Arc;
+use dbscan::{self, Classification};
+use std::{collections::HashMap, sync::Arc};
 
 use async_trait::async_trait;
 use libertas_core::{
     authz,
     error::{CoreError, CoreResult},
-    models::{FaceRegion, Person, PersonPermission},
-    repositories::{FaceRegionRepository, PersonRepository, PersonShareRepository},
+    models::{FaceRegion, Media, Person, PersonPermission},
+    repositories::{
+        FaceEmbeddingRepository, FaceRegionRepository, MediaRepository, PersonRepository,
+        PersonShareRepository,
+    },
+    schema::{ListMediaOptions, PaginatedResponse},
     services::{AuthorizationService, PersonService},
 };
 use uuid::Uuid;
@@ -14,6 +19,8 @@ pub struct PersonServiceImpl {
     person_repo: Arc<dyn PersonRepository>,
     face_repo: Arc<dyn FaceRegionRepository>,
     person_share_repo: Arc<dyn PersonShareRepository>,
+    face_embedding_repo: Arc<dyn FaceEmbeddingRepository>,
+    media_repo: Arc<dyn MediaRepository>,
     auth_service: Arc<dyn AuthorizationService>,
 }
 
@@ -22,12 +29,16 @@ impl PersonServiceImpl {
         person_repo: Arc<dyn PersonRepository>,
         face_repo: Arc<dyn FaceRegionRepository>,
         person_share_repo: Arc<dyn PersonShareRepository>,
+        face_embedding_repo: Arc<dyn FaceEmbeddingRepository>,
+        media_repo: Arc<dyn MediaRepository>,
         auth_service: Arc<dyn AuthorizationService>,
     ) -> Self {
         Self {
             person_repo,
             face_repo,
             person_share_repo,
+            face_embedding_repo,
+            media_repo,
             auth_service,
         }
     }
@@ -39,6 +50,13 @@ impl PersonServiceImpl {
             .await?
             .ok_or(CoreError::NotFound("Person".to_string(), person_id))?;
         Ok(person)
+    }
+
+    fn bytes_to_f32_vec(bytes: &[u8]) -> Vec<f32> {
+        bytes
+            .chunks_exact(4)
+            .map(|chunk| f32::from_le_bytes(chunk.try_into().unwrap_or([0; 4])))
+            .collect()
     }
 }
 
@@ -244,5 +262,84 @@ impl PersonService for PersonServiceImpl {
         self.person_repo
             .set_thumbnail_media_id(person_id, face_region.media_id)
             .await
+    }
+
+    async fn cluster_unassigned_faces(&self, user_id: Uuid) -> CoreResult<()> {
+        let embedding_data = self
+            .face_embedding_repo
+            .list_unassigned_by_user(user_id)
+            .await?;
+
+        if embedding_data.is_empty() {
+            return Ok(());
+        }
+
+        let embeddings_f32: Vec<Vec<f32>> = embedding_data
+            .iter()
+            .map(|data| Self::bytes_to_f32_vec(&data.embedding))
+            .collect();
+
+        let scan = dbscan::Model::new(0.4, 2);
+        let clusters = scan.run(&embeddings_f32);
+
+        let mut cluster_map: HashMap<usize, Vec<usize>> = HashMap::new();
+
+        tracing::info!(
+            "DBSCAN found {} clusters",
+            clusters
+                .iter()
+                .filter(|c| match c {
+                    Classification::Core(_) | Classification::Edge(_) => true,
+                    Classification::Noise => false,
+                })
+                .count()
+        );
+
+        for (i, classification) in clusters.iter().enumerate() {
+            match classification {
+                Classification::Core(cluster_id) | Classification::Edge(cluster_id) => {
+                    cluster_map.entry(*cluster_id).or_default().push(i);
+                }
+                Classification::Noise => {}
+            }
+        }
+
+        for (_cluster_id, indices) in cluster_map {
+            let person_name = format!("Person {}", Uuid::new_v4());
+            let new_person = self.create_person(&person_name, user_id).await?;
+
+            let face_ids: Vec<Uuid> = indices
+                .iter()
+                .map(|&i| embedding_data[i].face_region_id)
+                .collect();
+
+            for face_id in face_ids {
+                self.face_repo
+                    .update_person_id(face_id, new_person.id)
+                    .await?;
+            }
+        }
+
+        Ok(())
+    }
+
+    async fn list_media_for_person(
+        &self,
+        person_id: Uuid,
+        user_id: Uuid,
+        options: ListMediaOptions,
+    ) -> CoreResult<PaginatedResponse<Media>> {
+        self.auth_service
+            .check_permission(Some(user_id), authz::Permission::ViewPerson(person_id))
+            .await?;
+
+        let (data, total_items) = self
+            .media_repo
+            .list_by_person_id(person_id, &options)
+            .await?;
+
+        let pagination = options.pagination.unwrap();
+        let response = PaginatedResponse::new(data, pagination.page, pagination.limit, total_items);
+        Ok(response)
     }
 }
