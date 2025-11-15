@@ -26,6 +26,7 @@ pub trait MediaService: Send + Sync {
     async fn get_media_filepath(&self, id: Uuid, user_id: Option<Uuid>) -> CoreResult<String>;
     async fn get_media_thumbnail_path(&self, id: Uuid, user_id: Option<Uuid>)
     -> CoreResult<String>;
+    async fn get_media_for_serving(&self, id: Uuid, user_id: Option<Uuid>) -> CoreResult<Media>;
     async fn delete_media(&self, id: Uuid, user_id: Uuid) -> CoreResult<()>;
 }
 

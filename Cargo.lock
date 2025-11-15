@@ -1755,9 +1755,11 @@ dependencies = [
  "config",
  "dotenvy",
  "futures",
+ "image",
  "nom-exif",
  "serde",
  "thiserror 2.0.17",
+ "tokio",
  "uuid",
 ]
 
