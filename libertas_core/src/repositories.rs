@@ -7,7 +7,7 @@ use crate::{
         Album, AlbumPermission, FaceRegion, Media, MediaMetadata, Person, PersonPermission, Tag,
         User,
     },
-    schema::ListMediaOptions,
+    schema::{ListMediaOptions, MediaImportBundle},
 };
 
 #[async_trait]
@@ -120,4 +120,9 @@ pub trait PersonShareRepository: Send + Sync {
         &self,
         user_id: Uuid,
     ) -> CoreResult<Vec<(Person, PersonPermission)>>;
+}
+
+#[async_trait]
+pub trait MediaImportRepository: Send + Sync {
+    async fn create_media_bundle(&self, bundle: MediaImportBundle) -> CoreResult<()>;
 }

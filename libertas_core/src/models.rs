@@ -49,6 +49,7 @@ impl From<&str> for MediaMetadataSource {
     }
 }
 
+#[derive(Clone)]
 pub struct Media {
     pub id: uuid::Uuid,
     pub owner_id: uuid::Uuid,
@@ -147,7 +148,6 @@ pub struct AlbumShare {
     pub user_id: uuid::Uuid,
     pub permission: AlbumPermission,
 }
-
 
 pub struct MediaBundle {
     pub media: Media,

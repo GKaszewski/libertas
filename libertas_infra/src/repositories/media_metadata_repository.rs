@@ -1,5 +1,9 @@
 use async_trait::async_trait;
-use libertas_core::{error::{CoreError, CoreResult}, models::MediaMetadata, repositories::MediaMetadataRepository};
+use libertas_core::{
+    error::{CoreError, CoreResult},
+    models::MediaMetadata,
+    repositories::MediaMetadataRepository,
+};
 use sqlx::PgPool;
 
 use crate::db_models::{PostgresMediaMetadata, PostgresMediaMetadataSource};
@@ -12,11 +16,11 @@ impl PostgresMediaMetadataRepository {
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
     }
-}
 
-#[async_trait]
-impl MediaMetadataRepository for PostgresMediaMetadataRepository {
-    async fn create_batch(&self, metadata: &[MediaMetadata]) -> CoreResult<()> {
+    pub(crate) async fn create_batch_internal<'a>(
+        exec: impl sqlx::Executor<'a, Database = sqlx::Postgres>,
+        metadata: &[MediaMetadata],
+    ) -> CoreResult<()> {
         if metadata.is_empty() {
             return Ok(());
         }
@@ -52,11 +56,18 @@ impl MediaMetadataRepository for PostgresMediaMetadataRepository {
             &tag_names,
             &tag_values,
         )
-        .execute(&self.pool)
+        .execute(exec)
         .await
         .map_err(|e| CoreError::Database(e.to_string()))?;
 
         Ok(())
+    }
+}
+
+#[async_trait]
+impl MediaMetadataRepository for PostgresMediaMetadataRepository {
+    async fn create_batch(&self, metadata: &[MediaMetadata]) -> CoreResult<()> {
+        Self::create_batch_internal(&self.pool, metadata).await
     }
 
     async fn find_by_media_id(&self, media_id: uuid::Uuid) -> CoreResult<Vec<MediaMetadata>> {
