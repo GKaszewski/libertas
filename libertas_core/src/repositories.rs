@@ -99,6 +99,7 @@ pub trait FaceRegionRepository: Send + Sync {
     async fn find_by_id(&self, face_region_id: Uuid) -> CoreResult<Option<FaceRegion>>;
     async fn update_person_id(&self, face_region_id: Uuid, person_id: Uuid) -> CoreResult<()>;
     async fn delete(&self, face_region_id: Uuid) -> CoreResult<()>;
+    async fn reassign_person(&self, old_person_id: Uuid, new_person_id: Uuid) -> CoreResult<()>;
 }
 
 #[async_trait]

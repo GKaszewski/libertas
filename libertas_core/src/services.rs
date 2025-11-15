@@ -106,6 +106,13 @@ pub trait PersonService: Send + Sync {
         target_user_id: Uuid,
         owner_id: Uuid,
     ) -> CoreResult<()>;
+
+    async fn merge_people(
+        &self,
+        target_person_id: Uuid,
+        source_person_id: Uuid,
+        user_id: Uuid,
+    ) -> CoreResult<()>;
 }
 
 #[async_trait]
