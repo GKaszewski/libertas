@@ -89,7 +89,7 @@ impl MediaService for MediaServiceImpl {
         Ok(media)
     }
 
-    async fn get_media_details(&self, id: Uuid, user_id: Uuid) -> CoreResult<MediaBundle> {
+    async fn get_media_details(&self, id: Uuid, user_id: Option<Uuid>) -> CoreResult<MediaBundle> {
         self.auth_service
             .check_permission(user_id, authz::Permission::ViewMedia(id))
             .await?;
@@ -113,7 +113,7 @@ impl MediaService for MediaServiceImpl {
         self.repo.list_by_user(user_id, &options).await
     }
 
-    async fn get_media_filepath(&self, id: Uuid, user_id: Uuid) -> CoreResult<String> {
+    async fn get_media_filepath(&self, id: Uuid, user_id: Option<Uuid>) -> CoreResult<String> {
         self.auth_service
             .check_permission(user_id, authz::Permission::ViewMedia(id))
             .await?;
@@ -129,7 +129,7 @@ impl MediaService for MediaServiceImpl {
 
     async fn delete_media(&self, id: Uuid, user_id: Uuid) -> CoreResult<()> {
         self.auth_service
-            .check_permission(user_id, authz::Permission::DeleteMedia(id))
+            .check_permission(Some(user_id), authz::Permission::DeleteMedia(id))
             .await?;
 
         let media = self

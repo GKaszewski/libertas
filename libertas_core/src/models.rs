@@ -149,6 +149,11 @@ pub struct AlbumShare {
     pub permission: AlbumPermission,
 }
 
+pub struct PublicAlbumBundle {
+    pub album: Album,
+    pub media: Vec<Media>,
+}
+
 pub struct MediaBundle {
     pub media: Media,
     pub metadata: Vec<MediaMetadata>,

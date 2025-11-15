@@ -41,6 +41,8 @@ pub trait AlbumRepository: Send + Sync {
     async fn add_media_to_album(&self, album_id: Uuid, media_ids: &[Uuid]) -> CoreResult<()>;
     async fn update(&self, album: Album) -> CoreResult<()>;
     async fn delete(&self, id: Uuid) -> CoreResult<()>;
+    async fn list_media_by_album_id(&self, album_id: Uuid) -> CoreResult<Vec<Media>>;
+    async fn is_media_in_public_album(&self, media_id: Uuid) -> CoreResult<bool>;
 }
 
 #[async_trait]

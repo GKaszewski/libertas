@@ -13,7 +13,13 @@ use tower::ServiceExt;
 use tower_http::services::ServeFile;
 use uuid::Uuid;
 
-use crate::{error::ApiError, extractors::query_options::ApiListMediaOptions, middleware::auth::UserId, schema::{MediaDetailsResponse, MediaMetadataResponse, MediaResponse}, state::AppState};
+use crate::{
+    error::ApiError,
+    extractors::query_options::ApiListMediaOptions,
+    middleware::auth::{OptionalUserId, UserId},
+    schema::{MediaDetailsResponse, MediaMetadataResponse, MediaResponse},
+    state::AppState,
+};
 
 pub fn media_routes(max_upload_size: usize) -> Router<AppState> {
     Router::new()
@@ -62,7 +68,7 @@ async fn upload_media(
 
 async fn get_media_file(
     State(state): State<AppState>,
-    UserId(user_id): UserId,
+    OptionalUserId(user_id): OptionalUserId,
     Path(media_id): Path<Uuid>,
     request: Request,
 ) -> Result<impl IntoResponse, ApiError> {
@@ -86,7 +92,7 @@ async fn get_media_file(
 
 async fn get_media_details(
     State(state): State<AppState>,
-    UserId(user_id): UserId,
+    OptionalUserId(user_id): OptionalUserId,
     Path(id): Path<Uuid>,
 ) -> Result<Json<MediaDetailsResponse>, ApiError> {
     let bundle = state.media_service.get_media_details(id, user_id).await?;
@@ -97,12 +103,12 @@ async fn get_media_details(
         mime_type: bundle.media.mime_type,
         hash: bundle.media.hash,
         thumbnail_path: bundle.media.thumbnail_path,
-        metadata: bundle.metadata
+        metadata: bundle
+            .metadata
             .into_iter()
             .map(MediaMetadataResponse::from)
             .collect(),
     };
-
 
     Ok(Json(response))
 }
@@ -120,7 +126,7 @@ async fn list_user_media(
     State(state): State<AppState>,
     UserId(user_id): UserId,
     ApiListMediaOptions(options): ApiListMediaOptions,
-) -> Result<Json<Vec<MediaResponse>>, ApiError> {    
+) -> Result<Json<Vec<MediaResponse>>, ApiError> {
     let media_list = state
         .media_service
         .list_user_media(user_id, options)
