@@ -22,9 +22,11 @@ struct MediaJob {
     media_id: Uuid,
 }
 
+//TODO: move this to a core crate and make sure that api uses it too, this will allow us to type safely pass messages
 #[derive(Deserialize)]
 struct MediaDeletedJob {
     storage_path: String,
+    thumbnail_path: Option<String>,
 }
 
 #[tokio::main]
@@ -129,6 +131,13 @@ async fn process_deleted_job(
     let xmp_path = format!("{}.xmp", file_path.to_string_lossy());
     if let Err(e) = fs::remove_file(xmp_path).await {
         println!("Failed to delete XMP sidecar: {}", e);
+    }
+
+    if let Some(thumbnail_path) = payload.thumbnail_path {
+        let thumbnail_full_path = PathBuf::from(&context.media_library_path).join(thumbnail_path);
+        if let Err(e) = fs::remove_file(thumbnail_full_path).await {
+            println!("Failed to delete thumbnail: {}", e);
+        }
     }
 
     Ok(())
