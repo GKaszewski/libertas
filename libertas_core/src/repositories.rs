@@ -19,7 +19,7 @@ pub trait MediaRepository: Send + Sync {
         &self,
         user_id: Uuid,
         options: &ListMediaOptions,
-    ) -> CoreResult<Vec<Media>>;
+    ) -> CoreResult<(Vec<Media>, i64)>;
     async fn update_thumbnail_path(&self, id: Uuid, thumbnail_path: String) -> CoreResult<()>;
     async fn delete(&self, id: Uuid) -> CoreResult<()>;
 }
