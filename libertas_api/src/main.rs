@@ -1,18 +1,19 @@
 use std::net::SocketAddr;
 
+use tower_http::cors::CorsLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 pub mod config;
 pub mod error;
+pub mod extractors;
 pub mod factory;
 pub mod handlers;
 pub mod middleware;
 pub mod routes;
+pub mod schema;
 pub mod security;
 pub mod services;
 pub mod state;
-pub mod extractors;
-pub mod schema;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -33,7 +34,10 @@ async fn main() -> anyhow::Result<()> {
     let max_upload_size =
         (app_state.config.max_upload_size_mb.unwrap_or(100) * 1024 * 1024) as usize;
 
-    let app = routes::api_routes(max_upload_size).with_state(app_state);
+    let cors = CorsLayer::permissive();
+    let app = routes::api_routes(max_upload_size)
+        .layer(cors)
+        .with_state(app_state);
 
     println!("Starting server at http://{}", addr);
 

@@ -100,6 +100,7 @@ pub struct RegisterRequest {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LoginRequest {
     pub username_or_email: String,
     pub password: String,
