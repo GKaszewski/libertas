@@ -1,19 +1,20 @@
 use std::sync::Arc;
 
 use libertas_core::{
-    ai::FaceDetector,
-    config::{AiConfig, AppConfig, FaceDetectorRuntime},
+    ai::{FaceDetector, FaceEmbedder},
+    config::{AiConfig, AppConfig, FaceDetectorRuntime, FaceEmbedderRuntime},
     error::{CoreError, CoreResult},
     models::Media,
     plugins::{MediaProcessorPlugin, PluginContext},
 };
 use libertas_infra::ai::{
     remote_detector::RemoteNatsFaceDetector, tract_detector::TractFaceDetector,
+    tract_embedder::TractFaceEmbedder,
 };
 
 use crate::plugins::{
-    exif_reader::ExifReaderPlugin, face_detector::FaceDetectionPlugin, thumbnail::ThumbnailPlugin,
-    xmp_writer::XmpWriterPlugin,
+    embedding_generator::EmbeddingGeneratorPlugin, exif_reader::ExifReaderPlugin,
+    face_detector::FaceDetectionPlugin, thumbnail::ThumbnailPlugin, xmp_writer::XmpWriterPlugin,
 };
 
 pub struct PluginManager {
@@ -25,13 +26,23 @@ impl PluginManager {
         let mut plugins: Vec<Arc<dyn MediaProcessorPlugin>> = Vec::new();
 
         if let Some(ai_config) = &config.ai_config {
-            match build_face_detector(ai_config, nats_client) {
+            match build_face_detector(ai_config, nats_client.clone()) {
                 Ok(detector) => {
                     plugins.push(Arc::new(FaceDetectionPlugin::new(detector)));
                     println!("FaceDetectionPlugin loaded.");
                 }
                 Err(e) => {
                     eprintln!("Failed to load FaceDetectionPlugin: {}", e);
+                }
+            }
+
+            match build_face_embedder(ai_config, nats_client.clone()) {
+                Ok(embedder) => {
+                    plugins.push(Arc::new(EmbeddingGeneratorPlugin::new(embedder)));
+                    println!("EmbeddingGeneratorPlugin loaded.");
+                }
+                Err(e) => {
+                    eprintln!("Failed to load EmbeddingGeneratorPlugin: {}", e);
                 }
             }
         }
@@ -84,5 +95,29 @@ fn build_face_detector(
             nats_client.clone(),
             subject,
         ))),
+    }
+}
+
+fn build_face_embedder(
+    config: &AiConfig,
+    _nats_client: async_nats::Client,
+) -> CoreResult<Box<dyn FaceEmbedder>> {
+    match &config.face_embedder_runtime {
+        FaceEmbedderRuntime::Tract => {
+            let model_path =
+                config
+                    .face_embedder_model_path
+                    .as_deref()
+                    .ok_or(CoreError::Config(
+                        "Tract runtime needs 'face_embedder_model_path'".to_string(),
+                    ))?;
+            Ok(Box::new(TractFaceEmbedder::new(model_path)?))
+        }
+        FaceEmbedderRuntime::Onnx => {
+            unimplemented!("ONNX face embedder not implemented yet");
+        }
+        FaceEmbedderRuntime::RemoteNats { subject: _ } => {
+            unimplemented!("RemoteNats face embedder not implemented yet");
+        }
     }
 }

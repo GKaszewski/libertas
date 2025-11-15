@@ -15,3 +15,10 @@ pub struct BoundingBox {
 pub trait FaceDetector: Send + Sync {
     async fn detect_faces(&self, image_bytes: &[u8]) -> CoreResult<Vec<BoundingBox>>;
 }
+
+#[async_trait]
+pub trait FaceEmbedder: Send + Sync {
+    /// Generates a feature vector for a cropped face image.
+    /// The image bytes should be a pre-cropped face.
+    async fn generate_embedding(&self, image_bytes: &[u8]) -> CoreResult<Vec<f32>>;
+}

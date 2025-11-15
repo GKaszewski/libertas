@@ -4,8 +4,8 @@ use uuid::Uuid;
 use crate::{
     error::CoreResult,
     models::{
-        Album, AlbumPermission, FaceRegion, Media, MediaMetadata, Person, PersonPermission, Tag,
-        User,
+        Album, AlbumPermission, FaceEmbedding, FaceRegion, Media, MediaMetadata, Person,
+        PersonPermission, Tag, User,
     },
     schema::{ListMediaOptions, MediaImportBundle},
 };
@@ -43,6 +43,7 @@ pub trait AlbumRepository: Send + Sync {
     async fn delete(&self, id: Uuid) -> CoreResult<()>;
     async fn list_media_by_album_id(&self, album_id: Uuid) -> CoreResult<Vec<Media>>;
     async fn is_media_in_public_album(&self, media_id: Uuid) -> CoreResult<bool>;
+    async fn set_thumbnail_media_id(&self, album_id: Uuid, media_id: Uuid) -> CoreResult<()>;
 }
 
 #[async_trait]
@@ -90,6 +91,7 @@ pub trait PersonRepository: Send + Sync {
     async fn list_by_user(&self, user_id: Uuid) -> CoreResult<Vec<Person>>;
     async fn update(&self, person: Person) -> CoreResult<()>;
     async fn delete(&self, id: Uuid) -> CoreResult<()>;
+    async fn set_thumbnail_media_id(&self, person_id: Uuid, media_id: Uuid) -> CoreResult<()>;
 }
 
 #[async_trait]
@@ -128,4 +130,13 @@ pub trait PersonShareRepository: Send + Sync {
 #[async_trait]
 pub trait MediaImportRepository: Send + Sync {
     async fn create_media_bundle(&self, bundle: MediaImportBundle) -> CoreResult<()>;
+}
+
+#[async_trait]
+pub trait FaceEmbeddingRepository: Send + Sync {
+    async fn create(&self, embedding: &FaceEmbedding) -> CoreResult<()>;
+    async fn find_by_face_region_id(
+        &self,
+        face_region_id: Uuid,
+    ) -> CoreResult<Option<FaceEmbedding>>;
 }

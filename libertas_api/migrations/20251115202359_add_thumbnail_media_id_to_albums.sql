@@ -1,0 +1,2 @@
+ALTER TABLE albums
+ADD COLUMN thumbnail_media_id UUID REFERENCES media(id) ON DELETE SET NULL;

@@ -2,12 +2,22 @@ use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
-    routing::{get, post},
+    routing::{get, post, put},
 };
-use libertas_core::schema::{AddMediaToAlbumData, CreateAlbumData, ShareAlbumData, UpdateAlbumData};
+use libertas_core::schema::{
+    AddMediaToAlbumData, CreateAlbumData, ShareAlbumData, UpdateAlbumData,
+};
 use uuid::Uuid;
 
-use crate::{error::ApiError, middleware::auth::UserId, schema::{AddMediaToAlbumRequest, AlbumResponse, CreateAlbumRequest, ShareAlbumRequest, UpdateAlbumRequest}, state::AppState};
+use crate::{
+    error::ApiError,
+    middleware::auth::UserId,
+    schema::{
+        AddMediaToAlbumRequest, AlbumResponse, CreateAlbumRequest, SetThumbnailRequest,
+        ShareAlbumRequest, UpdateAlbumRequest,
+    },
+    state::AppState,
+};
 
 async fn create_album(
     State(state): State<AppState>,
@@ -110,6 +120,19 @@ async fn delete_album(
     Ok(StatusCode::NO_CONTENT)
 }
 
+async fn set_album_thumbnail(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+    Path(album_id): Path<Uuid>,
+    Json(payload): Json<SetThumbnailRequest>,
+) -> Result<StatusCode, ApiError> {
+    state
+        .album_service
+        .set_album_thumbnail(album_id, payload.media_id, user_id)
+        .await?;
+    Ok(StatusCode::OK)
+}
+
 pub fn album_routes() -> Router<AppState> {
     Router::new()
         .route("/", post(create_album).get(list_user_albums))
@@ -119,6 +142,7 @@ pub fn album_routes() -> Router<AppState> {
                 .put(update_album)
                 .delete(delete_album),
         )
+        .route("/{id}/thumbnail", put(set_album_thumbnail))
         .route("/{id}/media", post(add_media_to_album))
         .route("/{id}/share", post(share_album))
 }

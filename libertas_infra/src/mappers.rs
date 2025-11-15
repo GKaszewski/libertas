@@ -1,6 +1,14 @@
-use libertas_core::models::{Album, AlbumPermission, AlbumShare, FaceRegion, Media, MediaMetadata, MediaMetadataSource, Person, PersonPermission, Role, Tag, User};
+use libertas_core::models::{
+    Album, AlbumPermission, AlbumShare, FaceEmbedding, FaceRegion, Media, MediaMetadata,
+    MediaMetadataSource, Person, PersonPermission, Role, Tag, User,
+};
 
-use crate::db_models::{PostgresAlbum, PostgresAlbumPermission, PostgresAlbumShare, PostgresFaceRegion, PostgresMedia, PostgresMediaMetadata, PostgresMediaMetadataSource, PostgresPerson, PostgresPersonPermission, PostgresPersonShared, PostgresRole, PostgresTag, PostgresUser};
+use crate::db_models::{
+    PostgresAlbum, PostgresAlbumPermission, PostgresAlbumShare, PostgresFaceEmbedding,
+    PostgresFaceRegion, PostgresMedia, PostgresMediaMetadata, PostgresMediaMetadataSource,
+    PostgresPerson, PostgresPersonPermission, PostgresPersonShared, PostgresRole, PostgresTag,
+    PostgresUser,
+};
 
 impl From<PostgresRole> for Role {
     fn from(pg_role: PostgresRole) -> Self {
@@ -185,5 +193,16 @@ impl From<PostgresPersonShared> for (Person, PersonPermission) {
         };
         let permission = PersonPermission::from(pg_shared.permission);
         (person, permission)
+    }
+}
+
+impl From<PostgresFaceEmbedding> for FaceEmbedding {
+    fn from(pg_embedding: PostgresFaceEmbedding) -> Self {
+        Self {
+            id: pg_embedding.id,
+            face_region_id: pg_embedding.face_region_id,
+            model_id: pg_embedding.model_id,
+            embedding: pg_embedding.embedding,
+        }
     }
 }

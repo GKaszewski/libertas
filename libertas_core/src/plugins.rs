@@ -7,8 +7,8 @@ use crate::{
     error::CoreResult,
     models::Media,
     repositories::{
-        AlbumRepository, FaceRegionRepository, MediaMetadataRepository, MediaRepository,
-        PersonRepository, TagRepository, UserRepository,
+        AlbumRepository, FaceEmbeddingRepository, FaceRegionRepository, MediaMetadataRepository,
+        MediaRepository, PersonRepository, TagRepository, UserRepository,
     },
 };
 
@@ -24,6 +24,7 @@ pub struct PluginContext {
     pub tag_repo: Arc<dyn TagRepository>,
     pub person_repo: Arc<dyn PersonRepository>,
     pub face_region_repo: Arc<dyn FaceRegionRepository>,
+    pub face_embedding_repo: Arc<dyn FaceEmbeddingRepository>,
     pub media_library_path: String,
     pub config: Arc<AppConfig>,
 }

@@ -120,7 +120,6 @@ impl AuthorizationService for AuthorizationServiceImpl {
 
         if let Some(ref user) = user {
             if authz::is_admin(user) {
-                // [cite: 115]
                 return Ok(());
             }
         }
@@ -135,7 +134,6 @@ impl AuthorizationService for AuthorizationServiceImpl {
 
                 if let Some(id) = user_id {
                     if authz::is_owner(id, &media) {
-                        // [cite: 117]
                         return Ok(());
                     }
 
@@ -144,7 +142,6 @@ impl AuthorizationService for AuthorizationServiceImpl {
                         .is_media_in_shared_album(media_id, id)
                         .await?
                     {
-                        // [cite: 118-119]
                         return Ok(());
                     }
                 }

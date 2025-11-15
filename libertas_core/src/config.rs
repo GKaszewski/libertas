@@ -40,9 +40,19 @@ pub enum FaceDetectorRuntime {
 }
 
 #[derive(Deserialize, Clone, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum FaceEmbedderRuntime {
+    Tract,
+    Onnx,
+    RemoteNats { subject: String },
+}
+
+#[derive(Deserialize, Clone, Debug)]
 pub struct AiConfig {
     pub face_detector_runtime: FaceDetectorRuntime,
     pub face_detector_model_path: Option<String>,
+    pub face_embedder_runtime: FaceEmbedderRuntime,
+    pub face_embedder_model_path: Option<String>,
 }
 
 #[derive(Deserialize, Clone, Debug)]

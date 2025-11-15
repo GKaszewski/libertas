@@ -1,5 +1,6 @@
 pub mod album_repository;
 pub mod album_share_repository;
+pub mod face_embedding_repository;
 pub mod face_region_repository;
 pub mod media_import_repository;
 pub mod media_metadata_repository;

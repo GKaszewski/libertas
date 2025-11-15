@@ -177,3 +177,19 @@ pub async fn build_media_import_repository(
         )),
     }
 }
+
+pub async fn build_face_embedding_repository(
+    _db_config: &DatabaseConfig,
+    pool: DatabasePool,
+) -> CoreResult<Arc<dyn libertas_core::repositories::FaceEmbeddingRepository>> {
+    match pool {
+        DatabasePool::Postgres(pg_pool) => Ok(Arc::new(
+            crate::repositories::face_embedding_repository::PostgresFaceEmbeddingRepository::new(
+                pg_pool,
+            ),
+        )),
+        DatabasePool::Sqlite(_sqlite_pool) => Err(CoreError::Database(
+            "Sqlite face embedding repository not implemented".to_string(),
+        )),
+    }
+}

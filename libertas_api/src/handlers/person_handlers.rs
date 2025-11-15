@@ -13,7 +13,7 @@ use crate::{
     middleware::auth::UserId,
     schema::{
         AssignFaceRequest, CreatePersonRequest, FaceRegionResponse, MergePersonRequest,
-        PersonResponse, SharePersonRequest, UpdatePersonRequest,
+        PersonResponse, SetPersonThumbnailRequest, SharePersonRequest, UpdatePersonRequest,
     },
     state::AppState,
 };
@@ -30,6 +30,7 @@ pub fn people_routes() -> Router<AppState> {
             post(share_person).delete(unshare_person),
         )
         .route("/{person_id}/merge", post(merge_person))
+        .route("/{person_id}/thumbnail", put(set_person_thumbnail))
 }
 
 pub fn face_routes() -> Router<AppState> {
@@ -161,4 +162,17 @@ async fn merge_person(
         .merge_people(target_person_id, payload.source_person_id, user_id)
         .await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn set_person_thumbnail(
+    State(state): State<AppState>,
+    UserId(user_id): UserId,
+    Path(person_id): Path<Uuid>,
+    Json(payload): Json<SetPersonThumbnailRequest>,
+) -> Result<StatusCode, ApiError> {
+    state
+        .person_service
+        .set_person_thumbnail(person_id, payload.face_region_id, user_id)
+        .await?;
+    Ok(StatusCode::OK)
 }

@@ -166,4 +166,21 @@ impl AlbumRepository for PostgresAlbumRepository {
 
         Ok(result.exists)
     }
+
+    async fn set_thumbnail_media_id(&self, album_id: Uuid, media_id: Uuid) -> CoreResult<()> {
+        sqlx::query!(
+            r#"
+            UPDATE albums
+            SET thumbnail_media_id = $1
+            WHERE id = $2
+            "#,
+            media_id,
+            album_id
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(|e| CoreError::Database(e.to_string()))?;
+
+        Ok(())
+    }
 }

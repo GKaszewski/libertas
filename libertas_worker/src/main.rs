@@ -3,9 +3,9 @@ use std::{path::PathBuf, sync::Arc};
 use futures_util::StreamExt;
 use libertas_core::plugins::PluginContext;
 use libertas_infra::factory::{
-    build_album_repository, build_database_pool, build_face_region_repository,
-    build_media_metadata_repository, build_media_repository, build_person_repository,
-    build_tag_repository, build_user_repository,
+    build_album_repository, build_database_pool, build_face_embedding_repository,
+    build_face_region_repository, build_media_metadata_repository, build_media_repository,
+    build_person_repository, build_tag_repository, build_user_repository,
 };
 use serde::Deserialize;
 use tokio::fs;
@@ -45,6 +45,8 @@ async fn main() -> anyhow::Result<()> {
     let tag_repo = build_tag_repository(&config.database, db_pool.clone()).await?;
     let person_repo = build_person_repository(&config.database, db_pool.clone()).await?;
     let face_region_repo = build_face_region_repository(&config.database, db_pool.clone()).await?;
+    let face_embedding_repo =
+        build_face_embedding_repository(&config.database, db_pool.clone()).await?;
 
     let context = Arc::new(PluginContext {
         media_repo,
@@ -53,6 +55,7 @@ async fn main() -> anyhow::Result<()> {
         tag_repo,
         person_repo,
         face_region_repo,
+        face_embedding_repo,
         metadata_repo,
         media_library_path: config.media_library_path.clone(),
         config: Arc::new(config.clone()),
