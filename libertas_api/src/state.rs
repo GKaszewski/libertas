@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use libertas_core::{
     config::AppConfig,
-    services::{AlbumService, MediaService, PersonService, TagService, UserService},
+    services::{AlbumService, AuthorizationService, MediaService, PersonService, TagService, UserService},
 };
 
 use crate::security::TokenGenerator;
@@ -14,6 +14,7 @@ pub struct AppState {
     pub album_service: Arc<dyn AlbumService>,
     pub tag_service: Arc<dyn TagService>,
     pub person_service: Arc<dyn PersonService>,
+    pub authorization_service: Arc<dyn AuthorizationService>,
     pub token_generator: Arc<dyn TokenGenerator>,
     pub nats_client: async_nats::Client,
     pub config: AppConfig,

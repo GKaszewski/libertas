@@ -2,6 +2,34 @@ use uuid::Uuid;
 
 use crate::models::{Album, AlbumPermission, Media, Person, PersonPermission, Role, User};
 
+pub enum Permission {
+    // Media
+    ViewMedia(Uuid),
+    EditMedia(Uuid),
+    AddTags(Uuid),
+    RemoveTags(Uuid),
+    EditTags(Uuid),
+    DeleteMedia(Uuid),
+
+    // Albums
+    ViewAlbum(Uuid),
+    AddToAlbum(Uuid),
+    EditAlbum(Uuid),
+    ShareAlbum(Uuid),
+    DeleteAlbum(Uuid),
+
+    // People
+    ViewPerson(Uuid),
+    EditPerson(Uuid),
+    UsePerson(Uuid),
+    SharePerson(Uuid),
+    DeletePerson(Uuid),
+
+    // Faces
+    ViewFaces(Uuid),
+    AssignFace(Uuid),
+}
+
 pub trait Ownable {
     fn owner_id(&self) -> Uuid;
 }
@@ -48,10 +76,18 @@ pub fn can_contribute_to_album(
     is_owner(user_id, album) || share_permission == Some(AlbumPermission::Contribute)
 }
 
-pub fn can_access_person(user_id: Uuid, person: &Person, share_permission: Option<PersonPermission>) -> bool {
+pub fn can_access_person(
+    user_id: Uuid,
+    person: &Person,
+    share_permission: Option<PersonPermission>,
+) -> bool {
     is_owner(user_id, person) || share_permission.is_some()
 }
 
-pub fn can_edit_person(user_id: Uuid, person: &Person, share_permission: Option<PersonPermission>) -> bool {
+pub fn can_use_person(
+    user_id: Uuid,
+    person: &Person,
+    share_permission: Option<PersonPermission>,
+) -> bool {
     is_owner(user_id, person) || share_permission == Some(PersonPermission::CanUse)
 }
