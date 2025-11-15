@@ -1,5 +1,6 @@
 target/
 .sqlx/
 media_library/
+thumbnail_library/
 .ai/
 .env
