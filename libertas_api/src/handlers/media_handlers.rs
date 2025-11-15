@@ -6,7 +6,7 @@ use axum::{
     routing::{get, post},
 };
 use futures::TryStreamExt;
-use libertas_core::{error::CoreError, models::Media, schema::UploadMediaData};
+use libertas_core::{error::CoreError, schema::UploadMediaData};
 use std::{io, path::PathBuf};
 
 use tower::ServiceExt;
@@ -14,19 +14,6 @@ use tower_http::services::ServeFile;
 use uuid::Uuid;
 
 use crate::{error::ApiError, extractors::query_options::ApiListMediaOptions, middleware::auth::UserId, schema::{MediaDetailsResponse, MediaMetadataResponse, MediaResponse}, state::AppState};
-
-
-impl From<Media> for MediaResponse {
-    fn from(media: Media) -> Self {
-        Self {
-            id: media.id,
-            storage_path: media.storage_path,
-            original_filename: media.original_filename,
-            mime_type: media.mime_type,
-            hash: media.hash,
-        }
-    }
-}
 
 pub fn media_routes(max_upload_size: usize) -> Router<AppState> {
     Router::new()
@@ -109,6 +96,7 @@ async fn get_media_details(
         original_filename: bundle.media.original_filename,
         mime_type: bundle.media.mime_type,
         hash: bundle.media.hash,
+        thumbnail_path: bundle.media.thumbnail_path,
         metadata: bundle.metadata
             .into_iter()
             .map(MediaMetadataResponse::from)
