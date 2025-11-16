@@ -9,6 +9,8 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import { useAuthStorage } from "@/hooks/use-auth-storage";
 import { useEffect } from "react";
+import { Sidebar } from "@/components/layout/sidebar";
+import { UploadDialog } from "@/components/media/upload-dialog";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -29,7 +31,7 @@ function RootComponent() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!token) {
+    if (!token && location.pathname !== "/login") {
       navigate({
         to: "/login",
         replace: true,
@@ -37,12 +39,29 @@ function RootComponent() {
     }
   }, [token, navigate]);
 
+  if (!token) {
+    return (
+      <>
+        <Outlet />
+        <ReactQueryDevtools buttonPosition="top-right" />
+        <TanStackRouterDevtools position="bottom-right" />
+      </>
+    );
+  }
+
   return (
     <>
       <div className="flex h-screen bg-gray-100">
-        {/* <Sidebar /> */}
-        <div className="flex-1 flex flex-col">
-          {/* <Header /> */}
+        <Sidebar /> {/*  */}
+        <div className="flex-1 flex flex-col h-screen">
+          <header className="bg-white shadow-sm border-b border-gray-200">
+            <div className="mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-end h-16 items-center">
+                <UploadDialog />
+              </div>
+            </div>
+          </header>
+
           <main className="flex-1 p-6 overflow-y-auto">
             <Outlet />
           </main>
