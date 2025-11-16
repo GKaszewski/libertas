@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 import { useAuthStorage } from "@/hooks/use-auth-storage";
 
 export function Sidebar() {
-  const { user, clearToken } = useAuthStorage();
+  const { user, clearAuth } = useAuthStorage();
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    clearToken();
+    clearAuth();
     navigate({ to: "/login" });
   };
 
@@ -32,7 +32,7 @@ export function Sidebar() {
         </SidebarLink>
       </div>
       <div className="p-4 border-t border-gray-700">
-        <p className="text-sm text-gray-400">{user?.email}</p>
+        <p className="text-sm text-gray-400">{user?.email ?? "Loading..."}</p>
         <button
           onClick={handleLogout}
           className="w-full mt-2 text-left text-red-400 hover:text-red-300"

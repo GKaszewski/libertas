@@ -2,6 +2,7 @@ use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
+    response::IntoResponse,
     routing::{get, post, put},
 };
 use libertas_core::schema::{
@@ -24,7 +25,7 @@ async fn create_album(
     State(state): State<AppState>,
     UserId(user_id): UserId,
     Json(payload): Json<CreateAlbumRequest>,
-) -> Result<StatusCode, ApiError> {
+) -> Result<impl IntoResponse, ApiError> {
     let album_data = CreateAlbumData {
         owner_id: user_id,
         name: &payload.name,
@@ -32,9 +33,9 @@ async fn create_album(
         is_public: payload.is_public.unwrap_or(false),
     };
 
-    state.album_service.create_album(album_data).await?;
-
-    Ok(StatusCode::CREATED)
+    let album = state.album_service.create_album(album_data).await?;
+    let album_response = AlbumResponse::from(album);
+    Ok((StatusCode::CREATED, Json(album_response)))
 }
 
 async fn add_media_to_album(

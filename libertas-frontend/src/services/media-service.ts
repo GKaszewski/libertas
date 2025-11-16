@@ -1,10 +1,20 @@
-import type { Media, PaginatedResponse } from "@/domain/types"
+import type { Media, MediaDetails, PaginatedResponse } from "@/domain/types"
 import apiClient from "@/services/api-client"
 
 type MediaListParams = {
   page: number
   limit: number
 }
+
+const API_PREFIX = import.meta.env.VITE_PREFIX_PATH || '';
+
+export const processMediaUrls = (media: Media): Media => ({
+  ...media,
+  file_url: `${API_PREFIX}${media.file_url}`,
+  thumbnail_url: media.thumbnail_url
+    ? `${API_PREFIX}${media.thumbnail_url}`
+    : null,
+});
 
 /**
  * Fetches a paginated list of media.
@@ -13,23 +23,13 @@ export const getMediaList = async ({
   page,
   limit,
 }: MediaListParams): Promise<PaginatedResponse<Media>> => {
-  const { data } = await apiClient.get('/media', {
+  const { data } = await apiClient.get("/media", {
     params: { page, limit },
-  })
+  });
 
-  // we need to append base url to file_url and thumbnail_url
-  const prefix = import.meta.env.VITE_PREFIX_PATH || apiClient.defaults.baseURL;
-
-  data.data = data.data.map((media: Media) => ({
-    ...media,
-    file_url: `${prefix}${media.file_url}`,
-    thumbnail_url: media.thumbnail_url
-      ? `${prefix}${media.thumbnail_url}`
-      : null,
-  }))
-
-  return data
-}
+  data.data = data.data.map(processMediaUrls);
+  return data;
+};
 
 /**
  * Uploads a new media file.
@@ -38,19 +38,39 @@ export const uploadMedia = async (
   file: File,
   onProgress: (progress: number) => void,
 ): Promise<Media> => {
-  const formData = new FormData()
-  formData.append('file', file)
+  const formData = new FormData();
+  formData.append("file", file);
 
-  const { data } = await apiClient.post('/media', formData, {
+  const { data } = await apiClient.post("/media", formData, {
     headers: {
-      'Content-Type': 'multipart/form-data',
+      "Content-Type": "multipart/form-data",
     },
     onUploadProgress: (progressEvent) => {
       const percentCompleted = Math.round(
         (progressEvent.loaded * 100) / (progressEvent.total ?? 100),
-      )
-      onProgress(percentCompleted)
+      );
+      onProgress(percentCompleted);
     },
-  })
-  return data
-}
+  });
+  // Process the single media object returned by the upload
+  return processMediaUrls(data);
+};
+
+/**
+ * Fetches the details for a single media item.
+ */
+export const getMediaDetails = async (
+  mediaId: string,
+): Promise<MediaDetails> => {
+  const { data } = await apiClient.get(`/media/${mediaId}`);
+  // Process the nested media object's URLs
+  data.media = processMediaUrls(data.media);
+  return data;
+};
+
+/**
+ * Deletes a media item by its ID.
+ */
+export const deleteMedia = async (mediaId: string): Promise<void> => {
+  await apiClient.delete(`/media/${mediaId}`);
+};

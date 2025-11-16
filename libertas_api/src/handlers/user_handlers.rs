@@ -12,6 +12,8 @@ pub async fn get_me(
         id: user.id,
         username: user.username,
         email: user.email,
+        storage_used: user.storage_used,
+        storage_quota: user.storage_quota,
     };
     Ok(Json(response))
 }

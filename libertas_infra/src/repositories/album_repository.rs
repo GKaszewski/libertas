@@ -22,7 +22,7 @@ impl PostgresAlbumRepository {
 
 #[async_trait]
 impl AlbumRepository for PostgresAlbumRepository {
-    async fn create(&self, album: Album) -> CoreResult<()> {
+    async fn create(&self, album: Album) -> CoreResult<Album> {
         sqlx::query!(
             r#"
             INSERT INTO albums (id, owner_id, name, description, is_public, created_at, updated_at)
@@ -40,7 +40,7 @@ impl AlbumRepository for PostgresAlbumRepository {
         .await
         .map_err(|e| CoreError::Database(e.to_string()))?;
 
-        Ok(())
+        Ok(album)
     }
 
     async fn find_by_id(&self, id: Uuid) -> CoreResult<Option<Album>> {

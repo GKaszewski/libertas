@@ -23,7 +23,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      useAuthStorage.getState().clearToken()
+      useAuthStorage.getState().clearAuth()
       window.location.reload()
     }
     return Promise.reject(error)

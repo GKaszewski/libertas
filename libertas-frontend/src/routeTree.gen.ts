@@ -14,6 +14,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PeopleIndexRouteImport } from './routes/people/index'
 import { Route as MediaIndexRouteImport } from './routes/media/index'
 import { Route as AlbumsIndexRouteImport } from './routes/albums/index'
+import { Route as PeoplePersonIdRouteImport } from './routes/people/$personId'
 import { Route as AlbumsAlbumIdRouteImport } from './routes/albums/$albumId'
 
 const LoginRoute = LoginRouteImport.update({
@@ -41,6 +42,11 @@ const AlbumsIndexRoute = AlbumsIndexRouteImport.update({
   path: '/albums/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PeoplePersonIdRoute = PeoplePersonIdRouteImport.update({
+  id: '/people/$personId',
+  path: '/people/$personId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AlbumsAlbumIdRoute = AlbumsAlbumIdRouteImport.update({
   id: '/albums/$albumId',
   path: '/albums/$albumId',
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/albums/$albumId': typeof AlbumsAlbumIdRoute
+  '/people/$personId': typeof PeoplePersonIdRoute
   '/albums': typeof AlbumsIndexRoute
   '/media': typeof MediaIndexRoute
   '/people': typeof PeopleIndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/albums/$albumId': typeof AlbumsAlbumIdRoute
+  '/people/$personId': typeof PeoplePersonIdRoute
   '/albums': typeof AlbumsIndexRoute
   '/media': typeof MediaIndexRoute
   '/people': typeof PeopleIndexRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/albums/$albumId': typeof AlbumsAlbumIdRoute
+  '/people/$personId': typeof PeoplePersonIdRoute
   '/albums/': typeof AlbumsIndexRoute
   '/media/': typeof MediaIndexRoute
   '/people/': typeof PeopleIndexRoute
@@ -78,16 +87,25 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/albums/$albumId'
+    | '/people/$personId'
     | '/albums'
     | '/media'
     | '/people'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/albums/$albumId' | '/albums' | '/media' | '/people'
+  to:
+    | '/'
+    | '/login'
+    | '/albums/$albumId'
+    | '/people/$personId'
+    | '/albums'
+    | '/media'
+    | '/people'
   id:
     | '__root__'
     | '/'
     | '/login'
     | '/albums/$albumId'
+    | '/people/$personId'
     | '/albums/'
     | '/media/'
     | '/people/'
@@ -97,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   AlbumsAlbumIdRoute: typeof AlbumsAlbumIdRoute
+  PeoplePersonIdRoute: typeof PeoplePersonIdRoute
   AlbumsIndexRoute: typeof AlbumsIndexRoute
   MediaIndexRoute: typeof MediaIndexRoute
   PeopleIndexRoute: typeof PeopleIndexRoute
@@ -139,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlbumsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/people/$personId': {
+      id: '/people/$personId'
+      path: '/people/$personId'
+      fullPath: '/people/$personId'
+      preLoaderRoute: typeof PeoplePersonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/albums/$albumId': {
       id: '/albums/$albumId'
       path: '/albums/$albumId'
@@ -153,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   AlbumsAlbumIdRoute: AlbumsAlbumIdRoute,
+  PeoplePersonIdRoute: PeoplePersonIdRoute,
   AlbumsIndexRoute: AlbumsIndexRoute,
   MediaIndexRoute: MediaIndexRoute,
   PeopleIndexRoute: PeopleIndexRoute,

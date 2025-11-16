@@ -116,6 +116,8 @@ pub struct UserResponse {
     pub id: Uuid,
     pub username: String,
     pub email: String,
+    pub storage_used: i64,
+    pub storage_quota: i64,
 }
 
 #[derive(Serialize)]

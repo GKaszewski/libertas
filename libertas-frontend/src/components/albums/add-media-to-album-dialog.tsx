@@ -33,7 +33,7 @@ export function AddMediaToAlbumDialog({ albumId }: AddMediaToAlbumDialogProps) {
     isFetchingNextPage,
   } = useGetMediaList();
 
-  const { mutate: addMedia, isPending: isAdding } = useAddMediaToAlbum();
+  const { mutate: addMedia, isPending: isAdding } = useAddMediaToAlbum(albumId);
 
   const toggleSelection = (mediaId: string) => {
     setSelectedMediaIds((prev) =>
@@ -46,8 +46,7 @@ export function AddMediaToAlbumDialog({ albumId }: AddMediaToAlbumDialogProps) {
   const handleSubmit = () => {
     addMedia(
       {
-        albumId,
-        payload: { media_ids: selectedMediaIds },
+        media_ids: selectedMediaIds,
       },
       {
         onSuccess: () => {

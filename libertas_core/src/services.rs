@@ -39,7 +39,7 @@ pub trait UserService: Send + Sync {
 
 #[async_trait]
 pub trait AlbumService: Send + Sync {
-    async fn create_album(&self, data: CreateAlbumData<'_>) -> CoreResult<()>;
+    async fn create_album(&self, data: CreateAlbumData<'_>) -> CoreResult<Album>;
     async fn get_album_details(&self, album_id: Uuid, user_id: Uuid) -> CoreResult<Album>;
     async fn add_media_to_album(&self, data: AddMediaToAlbumData, user_id: Uuid) -> CoreResult<()>;
     async fn list_user_albums(&self, user_id: Uuid) -> CoreResult<Vec<Album>>;

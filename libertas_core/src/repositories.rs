@@ -40,7 +40,7 @@ pub trait UserRepository: Send + Sync {
 
 #[async_trait]
 pub trait AlbumRepository: Send + Sync {
-    async fn create(&self, album: Album) -> CoreResult<()>;
+    async fn create(&self, album: Album) -> CoreResult<Album>;
     async fn find_by_id(&self, id: Uuid) -> CoreResult<Option<Album>>;
     async fn list_by_user(&self, user_id: Uuid) -> CoreResult<Vec<Album>>;
     async fn add_media_to_album(&self, album_id: Uuid, media_ids: &[Uuid]) -> CoreResult<()>;

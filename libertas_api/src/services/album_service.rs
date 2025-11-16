@@ -34,7 +34,7 @@ impl AlbumServiceImpl {
 
 #[async_trait]
 impl AlbumService for AlbumServiceImpl {
-    async fn create_album(&self, data: CreateAlbumData<'_>) -> CoreResult<()> {
+    async fn create_album(&self, data: CreateAlbumData<'_>) -> CoreResult<Album> {
         if data.name.is_empty() {
             return Err(CoreError::Validation(
                 "Album name cannot be empty".to_string(),

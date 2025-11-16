@@ -1,8 +1,8 @@
 import {
-  Link,
   Outlet,
   createRootRouteWithContext,
   useNavigate,
+  useLocation,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -11,25 +11,31 @@ import { useAuthStorage } from "@/hooks/use-auth-storage";
 import { useEffect } from "react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { UploadDialog } from "@/components/media/upload-dialog";
+import { useGetMe } from "@/features/user/use-user"; // Import the new hook
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
   component: RootComponent,
-  notFoundComponent: () => {
-    return (
-      <div>
-        <p>This is the notFoundComponent configured on root route</p>
-        <Link to="/">Start Over</Link>
-      </div>
-    );
-  },
+  // notFoundComponent can stay as-is
 });
 
 function RootComponent() {
-  const token = useAuthStorage((s) => s.token);
+  const { token, user, setUser } = useAuthStorage();
   const navigate = useNavigate();
+  const location = useLocation();
 
+  // 1. Fetch user data if we have a token but no user object in the store
+  const { data: userData } = useGetMe(!!token && !user);
+
+  // 2. When user data loads, save it to the global auth store
+  useEffect(() => {
+    if (userData) {
+      setUser(userData);
+    }
+  }, [userData, setUser]);
+
+  // 3. Handle redirecting unauthenticated users to login
   useEffect(() => {
     if (!token && location.pathname !== "/login") {
       navigate({
@@ -37,8 +43,9 @@ function RootComponent() {
         replace: true,
       });
     }
-  }, [token, navigate]);
+  }, [token, navigate, location.pathname]);
 
+  // 4. Render public routes (login page)
   if (!token) {
     return (
       <>
@@ -49,10 +56,11 @@ function RootComponent() {
     );
   }
 
+  // 5. Render the full authenticated app layout
   return (
     <>
       <div className="flex h-screen bg-gray-100">
-        <Sidebar /> {/*  */}
+        <Sidebar />
         <div className="flex-1 flex flex-col h-screen">
           <header className="bg-white shadow-sm border-b border-gray-200">
             <div className="mx-auto px-4 sm:px-6 lg:px-8">

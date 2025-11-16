@@ -36,15 +36,14 @@ function AlbumDetailPage() {
   const [selectedMedia, setSelectedMedia] = useState<Media | null>(null);
 
   const { mutate: removeMedia, isPending: isRemoving } =
-    useRemoveMediaFromAlbum();
+    useRemoveMediaFromAlbum(albumId);
 
   const isLoading = isLoadingAlbum || isLoadingMedia;
   const error = albumError || mediaError;
 
   const handleRemoveMedia = (mediaId: string) => {
     removeMedia({
-      albumId,
-      payload: { media_ids: [mediaId] },
+      media_ids: [mediaId],
     });
   };
 

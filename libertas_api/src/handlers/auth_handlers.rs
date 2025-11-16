@@ -1,8 +1,11 @@
 use axum::{Json, extract::State, http::StatusCode};
 use libertas_core::schema::{CreateUserData, LoginUserData};
 
-use crate::{error::ApiError, schema::{LoginRequest, LoginResponse, RegisterRequest, UserResponse}, state::AppState};
-
+use crate::{
+    error::ApiError,
+    schema::{LoginRequest, LoginResponse, RegisterRequest, UserResponse},
+    state::AppState,
+};
 
 pub async fn register(
     State(state): State<AppState>,
@@ -20,6 +23,8 @@ pub async fn register(
         id: user.id,
         username: user.username,
         email: user.email,
+        storage_used: user.storage_used,
+        storage_quota: user.storage_quota,
     };
 
     Ok((StatusCode::CREATED, Json(response)))
