@@ -67,3 +67,17 @@ export const getAlbum = async (albumId: string): Promise<Album> => {
   const { data } = await apiClient.get(`/albums/${albumId}`);
   return data;
 };
+
+export type RemoveMediaFromAlbumPayload = {
+  media_ids: string[];
+};
+
+/**
+ * Removes a list of media IDs from a specific album.
+ */
+export const removeMediaFromAlbum = async (
+  albumId: string,
+  payload: RemoveMediaFromAlbumPayload,
+): Promise<void> => {
+  await apiClient.delete(`/albums/${albumId}/media`, { data: payload });
+};

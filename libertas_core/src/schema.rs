@@ -121,3 +121,8 @@ impl<T> PaginatedResponse<T> {
         }
     }
 }
+
+#[derive(serde::Deserialize)]
+pub struct RemoveMediaFromAlbumRequest {
+    pub media_ids: Vec<uuid::Uuid>,
+}
