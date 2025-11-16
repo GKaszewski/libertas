@@ -17,6 +17,8 @@ export type Media = {
   hash: string;
   file_url: string;
   thumbnail_url: string | null;
+  created_at: string;
+  date_taken: string | null;
 };
 
 export type Album = {
@@ -72,7 +74,14 @@ export type PaginatedResponse<T> = {
 
 
 export type MediaDetails = {
-  media: Media;
+  id: string;
+  original_filename: string;
+    mime_type: string;
+    hash: string;
+    file_url: string;
+    thumbnail_url: string | null;
+    created_at: string;
+    date_taken: string | null;
   metadata: MediaMetadata[];
 };
 

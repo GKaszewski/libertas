@@ -63,8 +63,14 @@ export const getMediaDetails = async (
   mediaId: string,
 ): Promise<MediaDetails> => {
   const { data } = await apiClient.get(`/media/${mediaId}`);
-  // Process the nested media object's URLs
-  data.media = processMediaUrls(data.media);
+  console.log('Data for media details: ', data);
+
+  // Process the media URLs in the details response
+  data.file_url =  `${API_PREFIX}${data.file_url}`;
+  data.thumbnail_url = data.thumbnail_url
+    ? `${API_PREFIX}${data.thumbnail_url}`
+    : null;
+
   return data;
 };
 

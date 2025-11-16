@@ -133,7 +133,7 @@ impl AlbumRepository for PostgresAlbumRepository {
             PostgresMedia,
             r#"
             SELECT m.id, m.owner_id, m.storage_path, m.original_filename, m.mime_type,
-                   m.hash, m.created_at, m.thumbnail_path
+                   m.hash, m.created_at, m.thumbnail_path, m.date_taken
             FROM media m
             JOIN album_media am ON m.id = am.media_id
             WHERE am.album_id = $1

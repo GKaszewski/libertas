@@ -141,7 +141,7 @@ async fn process_file(
         }
     };
 
-    let (storage_path_buf, _date_taken) = get_storage_path_and_date(&extracted_data, &filename);
+    let (storage_path_buf, date_taken) = get_storage_path_and_date(&extracted_data, &filename);
 
     let mut dest_path_buf = PathBuf::from(&state.config.media_library_path);
     dest_path_buf.push(&storage_path_buf);
@@ -169,6 +169,7 @@ async fn process_file(
         hash,
         created_at: chrono::Utc::now(),
         thumbnail_path: None,
+        date_taken: date_taken,
     };
 
     let mut metadata_models = Vec::new();

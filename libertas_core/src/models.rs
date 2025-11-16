@@ -59,6 +59,7 @@ pub struct Media {
     pub hash: String,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub thumbnail_path: Option<String>,
+    pub date_taken: Option<chrono::DateTime<chrono::Utc>>,
 }
 
 pub struct MediaMetadata {

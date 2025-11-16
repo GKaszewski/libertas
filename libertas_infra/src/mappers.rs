@@ -87,6 +87,7 @@ impl From<PostgresMedia> for Media {
             hash: pg_media.hash,
             created_at: pg_media.created_at,
             thumbnail_path: pg_media.thumbnail_path,
+            date_taken: pg_media.date_taken,
         }
     }
 }
