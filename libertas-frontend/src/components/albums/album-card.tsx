@@ -28,7 +28,6 @@ export function AlbumCard({ album }: AlbumCardProps) {
         </CardContent>
         <CardFooter className="p-4 pt-0">
           {/* TODO: Show photo count */}
-          <p className="text-sm text-gray-600">0 items</p>
         </CardFooter>
       </Card>
     </Link>

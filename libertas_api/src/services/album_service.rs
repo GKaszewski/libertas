@@ -5,7 +5,7 @@ use chrono::Utc;
 use libertas_core::{
     authz::{self, Permission},
     error::{CoreError, CoreResult},
-    models::{Album, PublicAlbumBundle},
+    models::{Album, Media, PublicAlbumBundle},
     repositories::{AlbumRepository, AlbumShareRepository},
     schema::{AddMediaToAlbumData, CreateAlbumData, ShareAlbumData, UpdateAlbumData},
     services::{AlbumService, AuthorizationService},
@@ -187,5 +187,15 @@ impl AlbumService for AlbumServiceImpl {
         self.album_repo
             .set_thumbnail_media_id(album_id, media_id)
             .await
+    }
+
+    async fn get_album_media(&self, album_id: Uuid, user_id: Uuid) -> CoreResult<Vec<Media>> {
+        self.auth_service
+            .check_permission(Some(user_id), Permission::ViewAlbum(album_id))
+            .await?;
+
+        let media = self.album_repo.list_media_by_album_id(album_id).await?;
+
+        Ok(media)
     }
 }
